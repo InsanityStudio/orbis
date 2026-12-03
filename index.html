@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#003791" />
+    <meta
+      name="description"
+      content="OpenOrbis-OS Web — Browser recreation of OpenOrbis-OS (PS4 Orbis OS) with WebGL2 Flow Wave, GoldHEN, shadPS4 Web Runtime, Gamepad support, and 240Hz frame pacing."
+    />
+    <title>OpenOrbis-OS — Browser Console Shell (240Hz)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles/orbis.css" />
+  </head>
+  <body>
+    <!-- Background Layer: WebGL2 240Hz PS4 Wave + Custom Media Layer -->
+    <canvas id="orbis-wave-canvas" aria-hidden="true"></canvas>
+    <div id="custom-bg-layer" class="custom-bg-layer hidden" aria-hidden="true"></div>
+    <div id="function-dimmer" class="function-dimmer" aria-hidden="true"></div>
+
+    <!-- Boot Splash Screen -->
+    <section id="boot-screen" class="boot-screen" aria-label="OpenOrbis-OS Boot Sequence">
+      <div class="boot-stage boot-logo-stage" id="boot-logo-stage">
+        <div class="boot-emblem" aria-hidden="true">
+          <svg viewBox="0 0 120 120" width="96" height="96" fill="none">
+            <circle cx="60" cy="60" r="50" stroke="currentColor" stroke-width="2.5" opacity="0.3" />
+            <circle cx="60" cy="60" r="36" stroke="currentColor" stroke-width="3" />
+            <path d="M60 14 A46 46 0 0 1 106 60" stroke="#4cc2ff" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M60 106 A46 46 0 0 1 14 60" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.85" />
+            <circle cx="60" cy="60" r="10" fill="#ffffff" />
+          </svg>
+        </div>
+        <h1 class="boot-title">OpenOrbis-OS</h1>
+        <p class="boot-subtitle">v1.0.2 Web Edition &bull; 240Hz High-Refresh Console Shell</p>
+        <div class="boot-progress-track">
+          <div class="boot-progress-bar" id="boot-progress-bar"></div>
+        </div>
+        <p class="boot-hint">Press any key, click, or press × to skip</p>
+      </div>
+
+      <div class="boot-stage boot-login-stage hidden" id="boot-login-stage">
+        <div class="login-header">
+          <div class="login-brand">OpenOrbis-OS</div>
+          <h2>Who is using this controller?</h2>
+          <p class="login-sub">Select a profile to sign in &bull; Supports DUALSHOCK 4, DualSense, Keyboard &amp; Mouse</p>
+        </div>
+        <div class="profile-grid" id="login-profile-grid" role="listbox" aria-label="User profiles"></div>
+        <div class="login-footer">
+          <span class="key-hint"><kbd>←</kbd><kbd>→</kbd> Select</span>
+          <span class="key-hint"><kbd>Enter</kbd> / <span class="ps-sym ps-cross">×</span> Sign In</span>
+          <span class="key-hint"><kbd>Alt+1..4</kbd> Quick Switch Player</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Orbis OS Shell -->
+    <main id="orbis-shell" class="orbis-shell hidden" aria-label="OpenOrbis-OS Home Screen">
+      <!-- Top Status Strip -->
+      <header class="status-bar" id="status-bar">
+        <div class="status-left">
+          <div class="player-pill" id="status-player-pill" title="Click or press Alt+1..4 to switch player">
+            <span class="controller-led" id="status-controller-led"></span>
+            <span class="player-avatar-mini" id="status-player-avatar">P1</span>
+            <span class="player-name" id="status-player-name">stormiewormie</span>
+          </div>
+          <div class="status-chip" id="status-gamepad-chip" title="Controller status">
+            <span class="dot"></span>
+            <span id="status-gamepad-text">Keyboard / Mouse</span>
+          </div>
+          <div class="status-chip hidden" id="status-suspended-chip" title="Suspended application">
+            <span class="dot pulse"></span>
+            <span id="status-suspended-text">Suspended</span>
+          </div>
+        </div>
+
+        <div class="status-right">
+          <div class="status-hz-badge" id="status-hz-badge" title="Live refresh rate & frame pacing (F4 for GoldHEN HUD)">
+            <span id="status-fps-val">--</span> FPS &bull; <span id="status-hz-val">--Hz</span>
+          </div>
+          <div class="status-trophy-mini" id="status-trophy-count" title="Trophies">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+              <path d="M18 4V2H6v2H2v4c0 2.76 2.24 5 5 5h.18A5.99 5.99 0 0 0 11 16.92V19H8v2h8v-2h-3v-2.08A5.99 5.99 0 0 0 16.82 13H17c2.76 0 5-2.24 5-5V4h-4ZM4 8V6h2v5a3 3 0 0 1-2-3Zm16 0a3 3 0 0 1-2 3V6h2v2Z"/>
+            </svg>
+            <span id="status-trophy-num">0</span>
+          </div>
+          <button class="status-icon-btn" id="btn-mute-toggle" title="Toggle Audio (M)" aria-label="Toggle Audio">
+            <svg id="icon-audio-on" viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+              <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+            </svg>
+            <svg id="icon-audio-off" class="hidden" viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+              <path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/>
+            </svg>
+          </button>
+          <button class="status-icon-btn" id="btn-quick-menu" title="Quick Menu (F1 / Hold PS)" aria-label="Quick Menu">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+              <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/>
+            </svg>
+          </button>
+          <time class="status-clock" id="status-clock">12:00 PM</time>
+        </div>
+      </header>
+
+      <!-- Top Function Area (Press Up / T / Triangle) -->
+      <nav class="function-area" id="function-area" aria-label="Function Area">
+        <div class="function-rail" id="function-rail" role="menubar"></div>
+      </nav>
+
+      <!-- Main Content Area (Horizontal PS4 Tile Row) -->
+      <section class="content-area" id="content-area" aria-label="Applications and Games">
+        <div class="content-viewport" id="content-viewport">
+          <div class="content-rail" id="content-rail" role="listbox" aria-label="Home tiles"></div>
+        </div>
+
+        <!-- Active Tile Title & Action Strip -->
+        <div class="active-tile-meta" id="active-tile-meta">
+          <div class="meta-primary">
+            <span class="meta-badge" id="active-tile-badge">APPLICATION</span>
+            <h2 class="meta-title" id="active-tile-title">Loading...</h2>
+          </div>
+          <p class="meta-desc" id="active-tile-desc"></p>
+          <div class="meta-actions">
+            <button class="orbis-cta" id="btn-launch-active">
+              <span class="ps-sym ps-cross">×</span>
+              <span id="btn-launch-label">Start</span>
+            </button>
+            <button class="orbis-secondary-btn" id="btn-details-active">
+              <span class="ps-sym ps-down">↓</span>
+              Overview
+            </button>
+            <button class="orbis-secondary-btn" id="btn-options-active">
+              <span class="key-pill">OPTIONS</span>
+              Options
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LiveArea / Game Overview Drawer (Press Down on Content Tile) -->
+      <section class="livearea-drawer hidden" id="livearea-drawer" aria-label="Item Overview">
+        <div class="livearea-inner" id="livearea-inner"></div>
+      </section>
+
+      <!-- Bottom Control Legend -->
+      <footer class="control-bar" id="control-bar">
+        <div class="control-hints">
+          <span><span class="ps-sym ps-cross">×</span> Enter</span>
+          <span><span class="ps-sym ps-circle">○</span> Back</span>
+          <span><span class="ps-sym ps-triangle">△</span> Function Row (<kbd>T</kbd>)</span>
+          <span><span class="ps-sym ps-square">□</span> Details</span>
+          <span><kbd>F1</kbd> Quick Menu</span>
+          <span><kbd>F3</kbd> Install PKG</span>
+          <span><kbd>F4</kbd> GoldHEN</span>
+          <span><kbd>F9</kbd> Share / Capture</span>
+        </div>
+        <div class="control-brand">OpenOrbis-OS v1.0.2 &bull; Not affiliated with Sony</div>
+      </footer>
+    </main>
+
+    <!-- Full-Screen System App / Settings / GoldHEN / Store Overlay -->
+    <div id="system-overlay" class="system-overlay hidden" role="dialog" aria-modal="true" aria-label="System Application">
+      <div class="overlay-header">
+        <div class="overlay-title-group">
+          <button class="overlay-back-btn" id="overlay-back-btn" aria-label="Back">
+            <span class="ps-sym ps-circle">○</span> Back
+          </button>
+          <h2 id="overlay-title">Settings</h2>
+          <span class="overlay-breadcrumb" id="overlay-breadcrumb"></span>
+        </div>
+        <div class="overlay-header-right" id="overlay-header-right"></div>
+      </div>
+      <div class="overlay-body" id="overlay-body"></div>
+    </div>
+
+    <!-- shadPS4 Web Runtime / Playable 240Hz Game Container -->
+    <div id="game-runtime" class="game-runtime hidden" role="application" aria-label="shadPS4 Web Runtime">
+      <div class="game-splash hidden" id="game-splash">
+        <div class="game-splash-card">
+          <div class="splash-chip">shadPS4 Web Runtime &bull; 240Hz Immediate Present</div>
+          <h2 id="game-splash-title">Launching...</h2>
+          <p id="game-splash-sub">Compiling shaders &amp; locking frame pacing...</p>
+          <div class="boot-progress-track">
+            <div class="boot-progress-bar" id="game-splash-progress"></div>
+          </div>
+        </div>
+      </div>
+      <canvas id="game-canvas"></canvas>
+      <div class="game-hud" id="game-hud">
+        <div class="game-hud-left">
+          <span class="game-hud-title" id="game-hud-title">Game</span>
+          <span class="game-hud-score" id="game-hud-score"></span>
+        </div>
+        <div class="game-hud-right">
+          <button class="game-hud-btn" id="btn-game-suspend">Suspend (PS / Home)</button>
+          <button class="game-hud-btn danger" id="btn-game-close">Close App (Esc)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Menu (Left Slide Drawer - F1 / Hold PS) -->
+    <aside id="quick-menu" class="quick-menu hidden" aria-label="Quick Menu">
+      <div class="quick-menu-backdrop" id="quick-menu-backdrop"></div>
+      <div class="quick-menu-panel" id="quick-menu-panel"></div>
+    </aside>
+
+    <!-- Share Menu Overlay (F9 / SHARE) -->
+    <aside id="share-menu" class="share-menu hidden" aria-label="Share Menu">
+      <div class="quick-menu-backdrop" id="share-menu-backdrop"></div>
+      <div class="share-menu-panel" id="share-menu-panel"></div>
+    </aside>
+
+    <!-- Options Context Drawer (Tab / O) -->
+    <aside id="options-menu" class="options-menu hidden" aria-label="Options Menu">
+      <div class="quick-menu-backdrop" id="options-menu-backdrop"></div>
+      <div class="options-menu-panel" id="options-menu-panel"></div>
+    </aside>
+
+    <!-- On-Screen Keyboard (OSK) Modal -->
+    <div id="osk-modal" class="osk-modal hidden" role="dialog" aria-modal="true" aria-label="On-Screen Keyboard">
+      <div class="osk-panel" id="osk-panel"></div>
+    </div>
+
+    <!-- GoldHEN 240Hz FPS / Frame-Time Telemetry HUD -->
+    <div id="perf-hud" class="perf-hud hidden" aria-live="off">
+      <div class="perf-hud-row">
+        <span class="perf-tag">GoldHEN 240Hz</span>
+        <span class="perf-fps"><strong id="hud-fps">0</strong> FPS</span>
+        <span class="perf-ms" id="hud-ms">0.00 ms</span>
+      </div>
+      <div class="perf-hud-sub">
+        <span>1% Low: <strong id="hud-low1">0</strong></span>
+        <span>Refresh: <strong id="hud-hz">--Hz</strong></span>
+        <span>Backend: <strong id="hud-backend">WebGL2</strong></span>
+      </div>
+      <canvas id="perf-graph" width="240" height="44"></canvas>
+    </div>
+
+    <!-- PS4 Notification Toasts Container (Top-Left) -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

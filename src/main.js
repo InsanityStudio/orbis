@@ -1,0 +1,899 @@
+// OpenOrbis-OS Web — Master 240Hz Console Shell Controller
+import { WaveBackgroundEngine } from './engine/waveShader.js';
+import { OrbisAudioEngine } from './engine/audio.js';
+import { PerfTelemetry } from './engine/perf.js';
+import { OrbisInputManager } from './engine/input.js';
+import { OrbisStore, FUNCTION_ITEMS } from './engine/store.js';
+import { GameRuntimeManager } from './apps/games.js';
+import { OrbisOverlays } from './ui/overlays.js';
+import { getIconSvg } from './ui/icons.js';
+
+class OpenOrbisApp {
+  constructor() {
+    this.store = new OrbisStore();
+    this.audio = new OrbisAudioEngine();
+    this.perf = new PerfTelemetry();
+
+    this.waveCanvas = document.getElementById('orbis-wave-canvas');
+    this.wave = new WaveBackgroundEngine(this.waveCanvas);
+    this.perf.setBackend(this.wave.backend);
+
+    this.games = new GameRuntimeManager(
+      document.getElementById('game-canvas'),
+      document.getElementById('game-hud-title'),
+      document.getElementById('game-hud-score'),
+      () => this.unlockTrophy('tr-gamer')
+    );
+
+    this.overlays = new OrbisOverlays(this);
+    this.input = new OrbisInputManager((action, payload) => this.handleAction(action, payload));
+
+    // Shell state
+    this.phase = 'boot'; // 'boot' | 'login' | 'home' | 'game' | 'rest'
+    this.focusRow = 'content'; // 'function' | 'content' | 'livearea'
+    this.functionIndex = 6; // Default highlight on Settings when going up
+    this.contentIndex = 2; // Start focused on 240Hz Motion Test / Wave Runner showcase
+    this.loginIndex = this.store.state.activeProfileIndex;
+
+    // 240Hz Spring Physics state for horizontal content rail
+    this.railCurrentX = 0;
+    this.railTargetX = 0;
+    this.tileStride = 206; // 184px tile + 22px gap
+
+    // DOM references
+    this.elBoot = document.getElementById('boot-screen');
+    this.elBootLogo = document.getElementById('boot-logo-stage');
+    this.elBootLogin = document.getElementById('boot-login-stage');
+    this.elBootProgress = document.getElementById('boot-progress-bar');
+    this.elLoginGrid = document.getElementById('login-profile-grid');
+
+    this.elShell = document.getElementById('orbis-shell');
+    this.elFuncArea = document.getElementById('function-area');
+    this.elFuncRail = document.getElementById('function-rail');
+    this.elContentArea = document.getElementById('content-area');
+    this.elContentRail = document.getElementById('content-rail');
+    this.elLiveArea = document.getElementById('livearea-drawer');
+    this.elLiveAreaInner = document.getElementById('livearea-inner');
+    this.elFuncDimmer = document.getElementById('function-dimmer');
+    this.elCustomBg = document.getElementById('custom-bg-layer');
+
+    this.elGameRuntime = document.getElementById('game-runtime');
+    this.elGameSplash = document.getElementById('game-splash');
+    this.elGameSplashTitle = document.getElementById('game-splash-title');
+    this.elGameSplashProgress = document.getElementById('game-splash-progress');
+
+    this.elToastContainer = document.getElementById('toast-container');
+
+    this._initSettings();
+    this._buildFunctionBar();
+    this._buildContentRail();
+    this._bindEvents();
+    this._startClock();
+    this._startBootSequence();
+    this._startMasterLoop();
+  }
+
+  _initSettings() {
+    const s = this.store.state.settings;
+    this.audio.setVolume(s.volume);
+    this.audio.setMuted(s.muted);
+    this.audio.setBGMEnabled(s.bgmEnabled);
+    this.audio.setSFXEnabled(s.sfxEnabled);
+    this.wave.setQuality(s.renderQuality);
+    document.body.classList.toggle('ultra-low-latency', Boolean(s.ultraLowLatency));
+    this.perf.setHudVisible(Boolean(this.store.state.goldhen.fpsOverlay));
+    this.applyTheme(this.store.state.selectedThemeId, true);
+    this.updateStatusBar();
+  }
+
+  _bindEvents() {
+    // Unlock Web Audio on first user gesture
+    const unlockOnce = () => {
+      this.audio.unlock();
+      window.removeEventListener('pointerdown', unlockOnce);
+      window.removeEventListener('keydown', unlockOnce);
+    };
+    window.addEventListener('pointerdown', unlockOnce);
+    window.addEventListener('keydown', unlockOnce);
+
+    window.addEventListener('resize', () => {
+      this.wave.resize();
+      if (this.games.hasActiveGame()) this.games.resize();
+      this._updateRailTarget();
+    });
+
+    // Horizontal mouse wheel scrolling on Home screen
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        if (this.phase !== 'home' || this.overlays.isAnyOpen()) return;
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        if (Math.abs(delta) < 12) return;
+        if (this.focusRow === 'content') {
+          this._moveContent(delta > 0 ? 1 : -1);
+        } else if (this.focusRow === 'function') {
+          this._moveFunction(delta > 0 ? 1 : -1);
+        }
+      },
+      { passive: true }
+    );
+
+    // Right-click acts as Circle (Back)
+    window.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      this.handleAction('circle');
+    });
+
+    // Status bar buttons
+    document.getElementById('status-player-pill')?.addEventListener('click', () => {
+      this.switchProfile((this.store.state.activeProfileIndex + 1) % 4);
+    });
+    document.getElementById('status-hz-badge')?.addEventListener('click', () => {
+      this.overlays.openApp('goldhen');
+    });
+    document.getElementById('status-trophy-count')?.addEventListener('click', () => {
+      this.overlays.openApp('trophies');
+    });
+    document.getElementById('btn-mute-toggle')?.addEventListener('click', () => this.toggleMute());
+    document.getElementById('btn-quick-menu')?.addEventListener('click', () => this.overlays.openQuickMenu());
+    document.getElementById('status-suspended-chip')?.addEventListener('click', () => this.resumeSuspendedGame());
+
+    // Active tile CTA buttons
+    document.getElementById('btn-launch-active')?.addEventListener('click', () => {
+      const tile = this.store.state.tiles[this.contentIndex];
+      if (tile) this.activateTile(tile);
+    });
+    document.getElementById('btn-details-active')?.addEventListener('click', () => this.toggleLiveArea(true));
+    document.getElementById('btn-options-active')?.addEventListener('click', () => {
+      const tile = this.store.state.tiles[this.contentIndex];
+      if (tile) this.overlays.openOptionsMenu(tile);
+    });
+
+    // Game runtime HUD buttons
+    document.getElementById('btn-game-suspend')?.addEventListener('click', () => this.suspendRunningGame());
+    document.getElementById('btn-game-close')?.addEventListener('click', () => this.closeRunningGame());
+
+    // Boot skip on click
+    this.elBootLogo?.addEventListener('click', () => {
+      if (this.phase === 'boot') this.showLoginScreen();
+    });
+  }
+
+  _startClock() {
+    const el = document.getElementById('status-clock');
+    const tick = () => {
+      if (!el) return;
+      const now = new Date();
+      el.textContent = now.toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: !this.store.state.settings.clock24h,
+      });
+    };
+    tick();
+    setInterval(tick, 10000);
+  }
+
+  // -------------------------------------------------------------------------
+  // BOOT SEQUENCE & PROFILE LOGIN
+  // -------------------------------------------------------------------------
+  _startBootSequence() {
+    if (this.store.state.settings.skipBootNextTime) {
+      this.enterHomeScreen(true);
+      return;
+    }
+
+    this.phase = 'boot';
+    this.elBoot.classList.remove('hidden');
+    this.elBootLogo.classList.remove('hidden');
+    this.elBootLogin.classList.add('hidden');
+    this.elShell.classList.add('hidden');
+
+    // Smooth CSS progress animation
+    requestAnimationFrame(() => {
+      if (this.elBootProgress) this.elBootProgress.style.transform = 'scaleX(1)';
+    });
+
+    this._bootTimer = setTimeout(() => {
+      if (this.phase === 'boot') {
+        this.showLoginScreen();
+      }
+    }, 1650);
+  }
+
+  showLoginScreen() {
+    clearTimeout(this._bootTimer);
+    this.phase = 'login';
+    this.elBoot.classList.remove('hidden');
+    this.elBootLogo.classList.add('hidden');
+    this.elBootLogin.classList.remove('hidden');
+    this.elShell.classList.add('hidden');
+    this.loginIndex = this.store.state.activeProfileIndex;
+    this._renderLoginProfiles();
+  }
+
+  _renderLoginProfiles() {
+    if (!this.elLoginGrid) return;
+    this.elLoginGrid.innerHTML = this.store.state.profiles
+      .map(
+        (p, idx) => `
+      <button class="profile-card ${idx === this.loginIndex ? 'focused' : ''}" data-idx="${idx}" style="--led:${p.led}">
+        <div class="profile-avatar">${p.tag}</div>
+        <div class="profile-name">${p.name}</div>
+        <div class="profile-meta">
+          <span class="led-dot" style="background:${p.led}"></span>
+          Player ${p.slot} &bull; Lv.${p.level}
+        </div>
+      </button>
+    `
+      )
+      .join('');
+
+    this.elLoginGrid.querySelectorAll('.profile-card').forEach((card) => {
+      card.addEventListener('mouseenter', () => {
+        this.loginIndex = Number(card.dataset.idx);
+        this._highlightLoginCard();
+      });
+      card.addEventListener('click', () => {
+        this.loginIndex = Number(card.dataset.idx);
+        this.audio.unlock();
+        this.audio.play('boot');
+        this.switchProfile(this.loginIndex, true);
+        this.enterHomeScreen(false);
+      });
+    });
+  }
+
+  _highlightLoginCard() {
+    this.elLoginGrid?.querySelectorAll('.profile-card').forEach((c, idx) => {
+      c.classList.toggle('focused', idx === this.loginIndex);
+    });
+  }
+
+  enterHomeScreen(silent = false) {
+    clearTimeout(this._bootTimer);
+    this.phase = 'home';
+    this.elBoot.classList.add('hidden');
+    this.elShell.classList.remove('hidden');
+    this.updateStatusBar();
+    this._setFocusRow('content', true);
+    this._updateRailTarget(true);
+
+    if (!silent) {
+      const p = this.store.getActiveProfile();
+      this.notify(`Welcome back, ${p.name}`, `OpenOrbis-OS v1.0.2 • ${this.perf.detectedHz}Hz WebGL2 Ready`);
+    }
+  }
+
+  enterRestMode() {
+    this.phase = 'rest';
+    this.wave.setPaused(true);
+    this.audio.duckBGM(true);
+    const restOverlay = document.createElement('div');
+    restOverlay.id = 'rest-mode-screen';
+    restOverlay.className = 'rest-mode-screen';
+    restOverlay.innerHTML = `
+      <div class="rest-pulse"></div>
+      <h2>Rest Mode</h2>
+      <p>240Hz WebGL2 renderer paused. Click or press any key to wake OpenOrbis-OS.</p>
+    `;
+    document.body.appendChild(restOverlay);
+
+    const wake = () => {
+      restOverlay.remove();
+      this.wave.setPaused(false);
+      this.audio.duckBGM(false);
+      this.phase = 'home';
+      this.audio.play('decide');
+      window.removeEventListener('keydown', wake);
+      window.removeEventListener('pointerdown', wake);
+    };
+    setTimeout(() => {
+      window.addEventListener('keydown', wake);
+      window.addEventListener('pointerdown', wake);
+    }, 200);
+  }
+
+  // -------------------------------------------------------------------------
+  // HOME SCREEN BUILDING & 240HZ RAIL PHYSICS
+  // -------------------------------------------------------------------------
+  _buildFunctionBar() {
+    this.elFuncRail.innerHTML = FUNCTION_ITEMS.map(
+      (item, idx) => `
+      <button class="func-item" data-idx="${idx}" data-id="${item.id}" role="menuitem">
+        <span class="func-icon">${getIconSvg(item.icon)}</span>
+        <span class="func-label">${item.label}</span>
+      </button>
+    `
+    ).join('');
+
+    this.elFuncRail.querySelectorAll('.func-item').forEach((btn) => {
+      btn.addEventListener('mouseenter', () => {
+        if (this.phase !== 'home' || this.overlays.isAnyOpen()) return;
+        this.functionIndex = Number(btn.dataset.idx);
+        this._setFocusRow('function', true);
+      });
+      btn.addEventListener('click', () => {
+        this.functionIndex = Number(btn.dataset.idx);
+        this.audio.play('decide');
+        this.overlays.openApp(btn.dataset.id);
+      });
+    });
+  }
+
+  _buildContentRail() {
+    const tiles = this.store.state.tiles;
+    this.elContentRail.innerHTML = tiles
+      .map(
+        (tile, idx) => `
+      <button class="content-tile" data-idx="${idx}" data-id="${tile.id}" role="option">
+        <div class="tile-art" style="background:${tile.gradient}">
+          <div class="tile-gloss"></div>
+          <div class="tile-icon">${getIconSvg(tile.icon)}</div>
+          <span class="tile-chip">${tile.badge}</span>
+          ${tile.type === 'game' ? '<span class="tile-hz-tag">240Hz</span>' : ''}
+        </div>
+        <div class="tile-caption">${tile.title}</div>
+      </button>
+    `
+      )
+      .join('');
+
+    this.elContentRail.querySelectorAll('.content-tile').forEach((btn) => {
+      btn.addEventListener('mouseenter', () => {
+        if (this.phase !== 'home' || this.overlays.isAnyOpen()) return;
+        const idx = Number(btn.dataset.idx);
+        if (idx !== this.contentIndex || this.focusRow !== 'content') {
+          this.contentIndex = idx;
+          this._setFocusRow('content', true);
+          this._updateRailTarget();
+        }
+      });
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.idx);
+        if (idx !== this.contentIndex) {
+          this.contentIndex = idx;
+          this._setFocusRow('content', true);
+          this._updateRailTarget();
+          this.audio.play('cursor');
+        } else {
+          this.activateTile(this.store.state.tiles[idx]);
+        }
+      });
+    });
+  }
+
+  _setFocusRow(row, silent = false) {
+    const changed = this.focusRow !== row;
+    this.focusRow = row;
+
+    const isFunc = row === 'function';
+    this.elFuncArea.classList.toggle('focused-row', isFunc);
+    this.elContentArea.classList.toggle('dimmed-row', isFunc);
+    this.wave.setFunctionAreaActive(isFunc);
+
+    if (this.elFuncDimmer) {
+      this.elFuncDimmer.classList.toggle('active', isFunc && this.store.state.settings.showFunctionDimmer);
+    }
+
+    if (row !== 'livearea') {
+      this.elLiveArea.classList.add('hidden');
+    }
+
+    this._syncSelectionClasses();
+    if (changed && !silent) {
+      this.audio.play('rowSwitch');
+    }
+  }
+
+  _syncSelectionClasses() {
+    this.elFuncRail.querySelectorAll('.func-item').forEach((el, idx) => {
+      el.classList.toggle('focused', this.focusRow === 'function' && idx === this.functionIndex);
+    });
+    this.elContentRail.querySelectorAll('.content-tile').forEach((el, idx) => {
+      el.classList.toggle('focused', this.focusRow === 'content' && idx === this.contentIndex);
+      el.classList.toggle('active-tile', idx === this.contentIndex);
+    });
+
+    const tile = this.store.state.tiles[this.contentIndex];
+    if (tile) {
+      document.getElementById('active-tile-badge').textContent = tile.badge;
+      document.getElementById('active-tile-title').textContent = tile.title;
+      document.getElementById('active-tile-desc').textContent = tile.desc;
+      const isSuspendedThis = this.games.hasActiveGame() && this.games.activeGame.id === tile.gameId;
+      document.getElementById('btn-launch-label').textContent = isSuspendedThis ? 'Resume' : 'Start';
+    }
+  }
+
+  _updateRailTarget(snap = false) {
+    const vw = window.innerWidth;
+    const anchorX = Math.max(48, Math.min(220, vw * 0.14));
+    this.railTargetX = anchorX - this.contentIndex * this.tileStride;
+    if (snap) {
+      this.railCurrentX = this.railTargetX;
+      this.elContentRail.style.transform = `translate3d(${this.railCurrentX.toFixed(2)}px, 0, 0)`;
+    }
+    this._syncSelectionClasses();
+  }
+
+  _moveContent(delta) {
+    const max = this.store.state.tiles.length - 1;
+    const next = Math.max(0, Math.min(max, this.contentIndex + delta));
+    if (next !== this.contentIndex) {
+      this.contentIndex = next;
+      this._updateRailTarget();
+      this.audio.play('cursor');
+    }
+  }
+
+  _moveFunction(delta) {
+    const max = FUNCTION_ITEMS.length - 1;
+    const next = Math.max(0, Math.min(max, this.functionIndex + delta));
+    if (next !== this.functionIndex) {
+      this.functionIndex = next;
+      this._syncSelectionClasses();
+      this.audio.play('cursor');
+    }
+  }
+
+  toggleLiveArea(open) {
+    const tile = this.store.state.tiles[this.contentIndex];
+    if (!tile) return;
+    if (!open) {
+      this._setFocusRow('content');
+      return;
+    }
+    this.focusRow = 'livearea';
+    this.elLiveArea.classList.remove('hidden');
+    this.audio.play('rowSwitch');
+
+    this.elLiveAreaInner.innerHTML = `
+      <div class="livearea-head">
+        <div>
+          <span class="pill-accent">${tile.badge}</span>
+          <h3>${tile.title}</h3>
+          <p class="setting-sub">${tile.desc}</p>
+        </div>
+        <div class="livearea-actions">
+          <button class="orbis-cta" id="la-start"><span class="ps-sym ps-cross">×</span> Start</button>
+          <button class="orbis-secondary-btn" id="la-close"><span class="ps-sym ps-circle">○</span> Close Overview</button>
+        </div>
+      </div>
+      <div class="livearea-stats">
+        <div class="la-stat"><span>Runtime</span><strong>${tile.type === 'game' ? 'shadPS4 Web (240Hz)' : 'OpenOrbis Native'}</strong></div>
+        <div class="la-stat"><span>Version</span><strong>v${tile.version || '1.02'}</strong></div>
+        <div class="la-stat"><span>Install Size</span><strong>${tile.sizeMB || 24} MB</strong></div>
+        <div class="la-stat"><span>Controller</span><strong>DS4 / DualSense / KB</strong></div>
+      </div>
+    `;
+
+    this.elLiveAreaInner.querySelector('#la-start')?.addEventListener('click', () => {
+      this.toggleLiveArea(false);
+      this.activateTile(tile);
+    });
+    this.elLiveAreaInner.querySelector('#la-close')?.addEventListener('click', () => this.toggleLiveArea(false));
+  }
+
+  // -------------------------------------------------------------------------
+  // TILE ACTIVATION & SHADPS4 WEB RUNTIME
+  // -------------------------------------------------------------------------
+  activateTile(tile) {
+    this.audio.play('decide');
+    if (tile.type === 'game') {
+      if (this.games.hasActiveGame() && this.games.activeGame.id === tile.gameId) {
+        this.resumeSuspendedGame();
+      } else {
+        this.launchGame(tile.gameId, tile.title);
+      }
+      return;
+    }
+    this.overlays.openApp(tile.id);
+  }
+
+  launchGame(gameId, title) {
+    this.phase = 'game';
+    this.elShell.classList.add('hidden');
+    this.elGameRuntime.classList.remove('hidden');
+    this.elGameSplash.classList.remove('hidden');
+    this.elGameSplashTitle.textContent = title;
+    this.elGameSplashProgress.style.transform = 'scaleX(0)';
+
+    // Pause background WebGL2 wave during gameplay just like OpenOrbis-OS pauses bg_home for shadPS4!
+    this.wave.setPaused(true);
+    this.audio.duckBGM(true);
+
+    requestAnimationFrame(() => {
+      this.elGameSplashProgress.style.transform = 'scaleX(1)';
+    });
+
+    setTimeout(() => {
+      this.elGameSplash.classList.add('hidden');
+      this.games.launch(gameId, title);
+      this.unlockTrophy('tr-gamer');
+      if (gameId === 'motion-240hz') this.unlockTrophy('tr-240hz');
+      this.updateStatusBar();
+    }, 620);
+  }
+
+  suspendRunningGame() {
+    if (!this.games.hasActiveGame()) return;
+    this.games.suspend();
+    this.phase = 'home';
+    this.elGameRuntime.classList.add('hidden');
+    this.elShell.classList.remove('hidden');
+    this.wave.setPaused(false);
+    this.audio.duckBGM(false);
+    this.audio.play('rowSwitch');
+    this.updateStatusBar();
+    this._syncSelectionClasses();
+    this.notify('Application Suspended', `${this.games.activeGame.title} is running in the background.`);
+  }
+
+  resumeSuspendedGame() {
+    if (!this.games.hasActiveGame()) return;
+    this.phase = 'game';
+    this.elShell.classList.add('hidden');
+    this.elGameRuntime.classList.remove('hidden');
+    this.elGameSplash.classList.add('hidden');
+    this.wave.setPaused(true);
+    this.audio.duckBGM(true);
+    this.games.resume();
+    this.audio.play('decide');
+  }
+
+  closeRunningGame() {
+    if (!this.games.hasActiveGame()) return;
+    const title = this.games.activeGame.title;
+    this.games.stop();
+    this.phase = 'home';
+    this.elGameRuntime.classList.add('hidden');
+    this.elShell.classList.remove('hidden');
+    this.wave.setPaused(false);
+    this.audio.duckBGM(false);
+    this.audio.play('cancel');
+    this.updateStatusBar();
+    this._syncSelectionClasses();
+    this.notify('Application Closed', title);
+  }
+
+  // -------------------------------------------------------------------------
+  // UNIFIED INPUT DISPATCH (Keyboard + 240Hz Gamepad)
+  // -------------------------------------------------------------------------
+  handleAction(action, payload) {
+    if (action === 'gamepad-change') {
+      const chipText = document.getElementById('status-gamepad-text');
+      const chip = document.getElementById('status-gamepad-chip');
+      if (chipText) chipText.textContent = payload.name;
+      if (chip) chip.classList.toggle('connected', payload.connected);
+      if (payload.connected) {
+        this.notify('Controller Connected', `${payload.name} paired (240Hz polling).`);
+      }
+      return;
+    }
+
+    if (action === 'mute') {
+      this.toggleMute();
+      return;
+    }
+
+    if (action === 'switch-player') {
+      this.switchProfile(payload.index);
+      return;
+    }
+
+    if (this.phase === 'boot') {
+      if (['cross', 'circle', 'right', 'left'].includes(action)) {
+        this.showLoginScreen();
+      }
+      return;
+    }
+
+    if (this.phase === 'login') {
+      if (action === 'left') {
+        this.loginIndex = (this.loginIndex + 3) % 4;
+        this._highlightLoginCard();
+        this.audio.play('cursor');
+      } else if (action === 'right') {
+        this.loginIndex = (this.loginIndex + 1) % 4;
+        this._highlightLoginCard();
+        this.audio.play('cursor');
+      } else if (action === 'cross') {
+        this.audio.unlock();
+        this.audio.play('boot');
+        this.switchProfile(this.loginIndex, true);
+        this.enterHomeScreen(false);
+      }
+      return;
+    }
+
+    if (this.phase === 'game') {
+      if (action === 'ps-home') {
+        this.suspendRunningGame();
+      } else if (action === 'circle') {
+        this.closeRunningGame();
+      } else if (action === 'quick-menu') {
+        this.suspendRunningGame();
+        this.overlays.openQuickMenu();
+      } else if (action === 'share') {
+        this.captureScreenshot();
+      } else if (action === 'goldhen') {
+        const g = this.store.state.goldhen;
+        g.fpsOverlay = !g.fpsOverlay;
+        this.perf.setHudVisible(g.fpsOverlay);
+        this.store.save();
+      }
+      return;
+    }
+
+    // Global shortcuts on Home / Overlays
+    if (action === 'quick-menu') {
+      if (!this.overlays.quickMenuEl.classList.contains('hidden')) this.overlays.closeDrawers();
+      else this.overlays.openQuickMenu();
+      return;
+    }
+    if (action === 'share') {
+      if (!this.overlays.shareMenuEl.classList.contains('hidden')) this.overlays.closeDrawers();
+      else this.overlays.openShareMenu();
+      return;
+    }
+    if (action === 'install-pkg') {
+      this.overlays.openApp('library', 'install-pkg');
+      return;
+    }
+    if (action === 'goldhen') {
+      this.overlays.openApp('goldhen');
+      return;
+    }
+
+    if (this.overlays.isAnyOpen()) {
+      if (action === 'circle') {
+        this.overlays.closeOverlay();
+      }
+      return;
+    }
+
+    // Home screen navigation
+    if (this.focusRow === 'livearea') {
+      if (action === 'up' || action === 'circle') this.toggleLiveArea(false);
+      else if (action === 'cross') {
+        this.toggleLiveArea(false);
+        this.activateTile(this.store.state.tiles[this.contentIndex]);
+      }
+      return;
+    }
+
+    if (action === 'triangle') {
+      this._setFocusRow(this.focusRow === 'function' ? 'content' : 'function');
+      return;
+    }
+
+    if (this.focusRow === 'function') {
+      if (action === 'left') this._moveFunction(-1);
+      else if (action === 'right') this._moveFunction(1);
+      else if (action === 'down' || action === 'circle') this._setFocusRow('content');
+      else if (action === 'l1') {
+        this.functionIndex = 0;
+        this._syncSelectionClasses();
+        this.audio.play('cursor');
+      } else if (action === 'r1') {
+        this.functionIndex = FUNCTION_ITEMS.length - 1;
+        this._syncSelectionClasses();
+        this.audio.play('cursor');
+      } else if (action === 'cross') {
+        this.audio.play('decide');
+        this.overlays.openApp(FUNCTION_ITEMS[this.functionIndex].id);
+      }
+      return;
+    }
+
+    // Content row navigation
+    if (action === 'left') this._moveContent(-1);
+    else if (action === 'right') this._moveContent(1);
+    else if (action === 'up') this._setFocusRow('function');
+    else if (action === 'down' || action === 'square') this.toggleLiveArea(true);
+    else if (action === 'l1') {
+      this.contentIndex = 0;
+      this._updateRailTarget();
+      this.audio.play('cursor');
+    } else if (action === 'r1') {
+      this.contentIndex = this.store.state.tiles.length - 1;
+      this._updateRailTarget();
+      this.audio.play('cursor');
+    } else if (action === 'options') {
+      this.overlays.openOptionsMenu(this.store.state.tiles[this.contentIndex]);
+    } else if (action === 'cross') {
+      this.activateTile(this.store.state.tiles[this.contentIndex]);
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // SYSTEM ACTIONS (Theme, Profile, Audio, Capture, Trophies, Toasts)
+  // -------------------------------------------------------------------------
+  applyTheme(themeId, silent = false) {
+    this.store.state.selectedThemeId = themeId;
+    const theme = this.store.getActiveTheme();
+    this.wave.setTheme(theme);
+    document.documentElement.style.setProperty('--focus-accent', theme.focusColor || '#4cc2ff');
+
+    if (theme.isCustom && theme.customUrl) {
+      this.elCustomBg.classList.remove('hidden');
+      if (theme.customType === 'video') {
+        this.elCustomBg.innerHTML = `<video src="${theme.customUrl}" autoplay loop muted playsinline></video>`;
+      } else {
+        this.elCustomBg.innerHTML = `<img src="${theme.customUrl}" alt="Custom theme background" />`;
+      }
+    } else {
+      this.elCustomBg.classList.add('hidden');
+      this.elCustomBg.innerHTML = '';
+    }
+
+    this.store.save();
+    if (!silent) {
+      this.audio.play('decide');
+    }
+  }
+
+  switchProfile(index, silent = false) {
+    this.store.state.activeProfileIndex = Math.max(0, Math.min(3, index));
+    this.store.save();
+    this.updateStatusBar();
+    if (!silent) {
+      const p = this.store.getActiveProfile();
+      this.audio.play('decide');
+      this.notify(`Switched to ${p.name}`, `Player ${p.slot} Controller Light Bar: ${p.ledName}`);
+    }
+  }
+
+  toggleMute() {
+    const next = !this.store.state.settings.muted;
+    this.store.state.settings.muted = next;
+    this.audio.setMuted(next);
+    this.store.save();
+    this.updateStatusBar();
+    this.notify(next ? 'Audio Muted' : 'Audio Unmuted', 'Press M anytime to toggle.');
+  }
+
+  updateStatusBar() {
+    const p = this.store.getActiveProfile();
+    const led = document.getElementById('status-controller-led');
+    const av = document.getElementById('status-player-avatar');
+    const name = document.getElementById('status-player-name');
+    if (led) {
+      led.style.background = p.led;
+      led.style.boxShadow = `0 0 10px ${p.led}`;
+    }
+    if (av) av.textContent = p.tag;
+    if (name) name.textContent = p.name;
+
+    const unlocked = this.store.state.trophies.filter((t) => t.unlocked).length;
+    const tEl = document.getElementById('status-trophy-num');
+    if (tEl) tEl.textContent = String(unlocked);
+
+    const muted = this.store.state.settings.muted;
+    document.getElementById('icon-audio-on')?.classList.toggle('hidden', muted);
+    document.getElementById('icon-audio-off')?.classList.toggle('hidden', !muted);
+
+    const suspChip = document.getElementById('status-suspended-chip');
+    const suspText = document.getElementById('status-suspended-text');
+    if (this.games.hasActiveGame() && this.games.suspended) {
+      suspChip?.classList.remove('hidden');
+      if (suspText) suspText.textContent = `Resume: ${this.games.activeGame.title}`;
+    } else {
+      suspChip?.classList.add('hidden');
+    }
+  }
+
+  captureScreenshot() {
+    this.audio.play('capture');
+    const snap = document.createElement('canvas');
+    snap.width = 960;
+    snap.height = 540;
+    const ctx = snap.getContext('2d');
+
+    // Draw live active canvas (game or WebGL2 wave)
+    const srcCanvas = this.games.isRunningVisible() ? document.getElementById('game-canvas') : this.waveCanvas;
+    try {
+      ctx.drawImage(srcCanvas, 0, 0, snap.width, snap.height);
+    } catch {
+      ctx.fillStyle = '#003791';
+      ctx.fillRect(0, 0, snap.width, snap.height);
+    }
+
+    // Stamp authentic OpenOrbis capture watermark
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.fillRect(0, snap.height - 54, snap.width, 54);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '600 18px "Inter", sans-serif';
+    const label = this.games.isRunningVisible()
+      ? this.games.activeGame.title
+      : this.store.state.tiles[this.contentIndex]?.title || 'OpenOrbis-OS Home';
+    ctx.fillText(`OpenOrbis-OS • ${label}`, 24, snap.height - 22);
+    ctx.fillStyle = '#4cc2ff';
+    ctx.font = '500 14px "JetBrains Mono", monospace';
+    ctx.fillText(`${this.perf.fps} FPS • ${this.perf.detectedHz}Hz`, snap.width - 170, snap.height - 22);
+
+    const dataUrl = snap.toDataURL('image/png');
+    this.store.addCapture(dataUrl, label);
+    this.notify('Screenshot Saved', `Saved "${label}" to Capture Gallery.`);
+    this.unlockTrophy('tr-capture');
+  }
+
+  unlockTrophy(id) {
+    const tr = this.store.unlockTrophy(id);
+    if (!tr) return;
+    this.updateStatusBar();
+    this.audio.play('trophy');
+    this.notify(`Trophy Earned! (${tr.grade})`, tr.title, 'trophy');
+  }
+
+  notify(title, body, variant = 'system') {
+    this.store.addNotification(title, body);
+    if (variant !== 'trophy') this.audio.play('notify');
+
+    const el = document.createElement('div');
+    el.className = `orbis-toast ${variant}`;
+    el.innerHTML = `
+      <div class="toast-accent"></div>
+      <div class="toast-body">
+        <div class="toast-title">${title}</div>
+        <div class="toast-sub">${body}</div>
+      </div>
+    `;
+    this.elToastContainer.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('visible'));
+
+    setTimeout(() => {
+      el.classList.remove('visible');
+      setTimeout(() => el.remove(), 320);
+    }, 3400);
+  }
+
+  // -------------------------------------------------------------------------
+  // MASTER 240HZ REQUESTANIMATIONFRAME LOOP
+  // -------------------------------------------------------------------------
+  _startMasterLoop() {
+    let lastNow = performance.now();
+
+    const frame = (now) => {
+      const dtMs = now - lastNow;
+      lastNow = now;
+      // Clamp dt to avoid jumps when tab returns from background
+      const dt = Math.min(0.05, Math.max(0.0005, dtMs / 1000));
+
+      // 1. Poll DualShock 4 / DualSense / Xbox at full monitor refresh (240Hz)
+      this.input.pollGamepad(now);
+
+      // 2. Render WebGL2 PS4 Wave background (automatically skipped during full-screen gameplay)
+      this.wave.render(dt);
+
+      // 3. Critically-damped 240Hz spring physics for horizontal Content Rail (translate3d only!)
+      if (this.phase === 'home') {
+        const diff = this.railTargetX - this.railCurrentX;
+        if (Math.abs(diff) > 0.08) {
+          const alpha = 1 - Math.exp(-16.5 * dt);
+          this.railCurrentX += diff * alpha;
+          this.elContentRail.style.transform = `translate3d(${this.railCurrentX.toFixed(2)}px, 0, 0)`;
+        } else if (diff !== 0) {
+          this.railCurrentX = this.railTargetX;
+          this.elContentRail.style.transform = `translate3d(${this.railCurrentX.toFixed(2)}px, 0, 0)`;
+        }
+      }
+
+      // 4. Tick active shadPS4 Web Runtime 240Hz game
+      if (this.games.isRunningVisible()) {
+        this.games.tick(dt, this.perf.fps);
+      }
+
+      // 5. Record frame time into zero-allocation 240-sample ring buffer
+      this.perf.recordFrame(dtMs, now);
+
+      requestAnimationFrame(frame);
+    };
+
+    requestAnimationFrame(frame);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  window.__openOrbis = new OpenOrbisApp();
+});

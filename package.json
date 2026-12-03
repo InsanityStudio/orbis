@@ -1,0 +1,15 @@
+{
+  "name": "openorbis-os-web",
+  "version": "1.0.2",
+  "private": true,
+  "type": "module",
+  "description": "Browser-based OpenOrbis-OS (PlayStation 4 Orbis OS recreation) optimized for silky-smooth 240Hz displays",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}
