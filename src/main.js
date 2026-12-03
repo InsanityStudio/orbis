@@ -38,7 +38,7 @@ class OpenOrbisApp {
     // 240Hz Spring Physics state for horizontal content rail
     this.railCurrentX = 0;
     this.railTargetX = 0;
-    this.tileStride = 206; // 184px tile + 22px gap
+    this.tileStride = 172; // 158px sharp square tile + 14px gap
 
     // DOM references
     this.elBoot = document.getElementById('boot-screen');
@@ -330,10 +330,8 @@ class OpenOrbisApp {
         <div class="tile-art" style="background:${tile.gradient}">
           <div class="tile-gloss"></div>
           <div class="tile-icon">${getIconSvg(tile.icon)}</div>
-          <span class="tile-chip">${tile.badge}</span>
-          ${tile.type === 'game' ? '<span class="tile-hz-tag">240Hz</span>' : ''}
+          <span class="tile-art-title">${tile.title}</span>
         </div>
-        <div class="tile-caption">${tile.title}</div>
       </button>
     `
       )
@@ -397,11 +395,13 @@ class OpenOrbisApp {
 
     const tile = this.store.state.tiles[this.contentIndex];
     if (tile) {
-      document.getElementById('active-tile-badge').textContent = tile.badge;
-      document.getElementById('active-tile-title').textContent = tile.title;
-      document.getElementById('active-tile-desc').textContent = tile.desc;
+      const titleEl = document.getElementById('active-tile-title');
+      const descEl = document.getElementById('active-tile-desc');
+      const launchEl = document.getElementById('btn-launch-label');
+      if (titleEl) titleEl.textContent = tile.title;
+      if (descEl) descEl.textContent = tile.desc;
       const isSuspendedThis = this.games.hasActiveGame() && this.games.activeGame.id === tile.gameId;
-      document.getElementById('btn-launch-label').textContent = isSuspendedThis ? 'Resume' : 'Start';
+      if (launchEl) launchEl.textContent = isSuspendedThis ? 'Resume' : 'Start';
     }
   }
 

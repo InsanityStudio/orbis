@@ -1,19 +1,17 @@
-/* OpenOrbis-OS Web Edition — 240Hz-Optimized PlayStation 4 Orbis OS Stylesheet
- * Every animated surface uses compositor-only properties (transform, opacity)
- * to stay comfortably inside the 4.16ms frame budget on 240Hz monitors.
+/* OpenOrbis-OS Web Edition — Authentic PlayStation 4 (Orbis OS) Stylesheet
+ * 240Hz-optimized: compositor-only translate3d / scale3d / opacity transitions.
  */
 
 :root {
-  --focus-accent: #4cc2ff;
-  --ps-blue: #0070d1;
-  --surface-dark: rgba(6, 15, 34, 0.84);
-  --surface-panel: rgba(8, 19, 44, 0.92);
-  --surface-card: rgba(255, 255, 255, 0.065);
-  --surface-card-hover: rgba(255, 255, 255, 0.12);
-  --border-subtle: rgba(255, 255, 255, 0.14);
-  --text-primary: #f8fbff;
-  --text-secondary: rgba(226, 238, 255, 0.72);
-  --text-muted: rgba(196, 216, 245, 0.52);
+  --focus-accent: #ffffff;
+  --ps-blue: #00439c;
+  --ps-blue-bright: #0070d1;
+  --ps-overlay-bg: rgba(0, 32, 92, 0.94);
+  --ps-qm-bg: rgba(14, 18, 28, 0.94);
+  --border-hairline: rgba(255, 255, 255, 0.22);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.78);
+  --text-muted: rgba(255, 255, 255, 0.54);
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -31,9 +29,10 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #010d2a;
+  background: #002b75;
   color: var(--text-primary);
   font-family: var(--font-sans);
+  font-weight: 300;
   -webkit-font-smoothing: antialiased;
   user-select: none;
 }
@@ -52,17 +51,19 @@ kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 2px 6px;
-  font-family: var(--font-mono);
+  padding: 1px 6px;
+  font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 500;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 2px;
   color: #ffffff;
+  background: transparent;
 }
 
-/* Background WebGL2 Canvas & Custom Media */
+/* =========================================================================
+   FULL-BLEED 240HZ PS4 BLUE WAVE BACKGROUND
+   ========================================================================= */
 #orbis-wave-canvas {
   position: fixed;
   inset: 0;
@@ -84,14 +85,14 @@ kbd {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: brightness(0.84);
+  filter: brightness(0.86);
 }
 
 .function-dimmer {
   position: fixed;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(180deg, rgba(2, 10, 28, 0.68) 0%, rgba(2, 10, 28, 0.28) 55%, rgba(2, 10, 28, 0.15) 100%);
+  background: linear-gradient(180deg, rgba(0, 18, 56, 0.42) 0%, rgba(0, 18, 56, 0.08) 65%, transparent 100%);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -103,7 +104,7 @@ kbd {
 }
 
 /* =========================================================================
-   BOOT SPLASH & PROFILE LOGIN
+   AUTHENTIC PS4 BOOT & "WHO IS USING THIS CONTROLLER?" LOGIN
    ========================================================================= */
 .boot-screen {
   position: fixed;
@@ -112,7 +113,7 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 50% 40%, rgba(4, 38, 104, 0.72), rgba(1, 10, 28, 0.94));
+  background: radial-gradient(circle at 50% 45%, rgba(0, 62, 160, 0.45), rgba(0, 18, 54, 0.72));
 }
 
 .boot-stage {
@@ -121,14 +122,14 @@ kbd {
   align-items: center;
   text-align: center;
   padding: 32px;
-  max-width: 960px;
   width: 100%;
+  max-width: 1040px;
 }
 
 .boot-emblem {
   color: #ffffff;
-  margin-bottom: 18px;
-  animation: bootSpin 10s linear infinite;
+  margin-bottom: 20px;
+  animation: bootSpin 9s linear infinite;
   will-change: transform;
 }
 
@@ -138,33 +139,31 @@ kbd {
 }
 
 .boot-title {
-  font-size: clamp(32px, 4.5vw, 48px);
-  font-weight: 300;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 200;
+  letter-spacing: 0.14em;
   margin-bottom: 8px;
 }
 
 .boot-subtitle {
   font-size: 14px;
+  font-weight: 300;
   color: var(--text-secondary);
-  letter-spacing: 0.04em;
   margin-bottom: 28px;
 }
 
 .boot-progress-track {
-  width: min(360px, 80vw);
-  height: 3px;
-  background: rgba(255, 255, 255, 0.16);
-  border-radius: 99px;
+  width: min(340px, 76vw);
+  height: 2px;
+  background: rgba(255, 255, 255, 0.24);
   overflow: hidden;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .boot-progress-bar {
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, #0070d1, #4cc2ff, #ffffff);
+  background: #ffffff;
   transform-origin: left center;
   transform: scaleX(0);
   transition: transform 1.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -172,78 +171,67 @@ kbd {
 }
 
 .boot-hint {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
 .login-header {
-  margin-bottom: 36px;
-}
-
-.login-brand {
-  font-size: 12px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--focus-accent);
-  margin-bottom: 10px;
+  margin-bottom: 48px;
 }
 
 .login-header h2 {
-  font-size: clamp(24px, 3vw, 34px);
-  font-weight: 300;
-  margin-bottom: 8px;
-}
-
-.login-sub {
-  font-size: 14px;
-  color: var(--text-secondary);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 200;
+  letter-spacing: 0.01em;
 }
 
 .profile-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(150px, 195px));
-  gap: 20px;
-  margin-bottom: 36px;
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  flex-wrap: wrap;
+  margin-bottom: 52px;
 }
 
 .profile-card {
+  width: 176px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 26px 18px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 2px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
+  padding: 28px 16px 22px;
+  background: rgba(0, 26, 78, 0.45);
+  border: 2px solid transparent;
+  border-radius: 0;
   cursor: pointer;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, background 0.16s ease;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, background 0.15s ease;
   will-change: transform;
 }
 
 .profile-card.focused,
 .profile-card:hover {
-  transform: translate3d(0, -6px, 0) scale3d(1.04, 1.04, 1);
-  border-color: var(--led, var(--focus-accent));
-  background: rgba(255, 255, 255, 0.13);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.38);
+  transform: translate3d(0, -6px, 0) scale3d(1.06, 1.06, 1);
+  border: 2px solid #ffffff;
+  background: rgba(0, 62, 156, 0.58);
+  box-shadow: 0 0 24px rgba(130, 210, 255, 0.45);
 }
 
 .profile-avatar {
-  width: 72px;
-  height: 72px;
+  width: 84px;
+  height: 84px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 22px;
-  font-weight: 600;
-  background: rgba(0, 0, 0, 0.35);
-  border: 2px solid var(--led, #4cc2ff);
-  margin-bottom: 14px;
+  font-size: 24px;
+  font-weight: 300;
+  background: rgba(0, 14, 44, 0.65);
+  border: 2px solid var(--led, #ffffff);
+  margin-bottom: 16px;
 }
 
 .profile-name {
-  font-size: 16px;
-  font-weight: 500;
+  font-size: 17px;
+  font-weight: 300;
   margin-bottom: 6px;
 }
 
@@ -264,15 +252,13 @@ kbd {
 
 .login-footer {
   display: flex;
-  gap: 24px;
-  flex-wrap: wrap;
-  justify-content: center;
-  font-size: 13px;
+  gap: 28px;
+  font-size: 14px;
   color: var(--text-secondary);
 }
 
 /* =========================================================================
-   MAIN ORBIS SHELL
+   MAIN PS4 ORBIS SHELL (PURE WAVE, NO SAAS BARS)
    ========================================================================= */
 .orbis-shell {
   position: relative;
@@ -284,157 +270,129 @@ kbd {
   justify-content: space-between;
 }
 
-/* Top Status Strip */
+/* Minimal Floating Top Status Strip */
 .status-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 36px 8px;
-  font-size: 13px;
+  padding: 20px 44px 4px;
+  font-size: 14px;
+  font-weight: 300;
+  z-index: 15;
 }
 
 .status-left,
 .status-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 18px;
 }
 
-.player-pill {
+.status-plain-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 12px 5px 8px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 99px;
+  gap: 7px;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 300;
   cursor: pointer;
-  transition: background 0.15s ease;
+  opacity: 0.9;
+  transition: opacity 0.14s ease;
 }
 
-.player-pill:hover {
-  background: rgba(255, 255, 255, 0.16);
+.status-plain-btn:hover {
+  opacity: 1;
+}
+
+.status-subtle-text {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.status-hz-readout {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .controller-led {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #0070ff;
 }
 
 .player-avatar-mini {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--focus-accent);
-}
-
-.player-name {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
   font-weight: 500;
 }
 
-.status-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 11px;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 99px;
-  color: var(--text-secondary);
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.status-chip .dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #94a3b8;
-}
-
-.status-chip.connected .dot {
-  background: #4ade80;
-  box-shadow: 0 0 8px #4ade80;
-}
-
-.status-chip .dot.pulse {
-  background: #fbbf24;
-  box-shadow: 0 0 8px #fbbf24;
-}
-
-.status-hz-badge {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  padding: 5px 11px;
-  border-radius: 99px;
-  background: rgba(76, 194, 255, 0.14);
-  border: 1px solid rgba(76, 194, 255, 0.35);
-  color: #bae6fd;
-  cursor: pointer;
-}
-
-.status-trophy-mini {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #fde68a;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 .status-icon-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.08);
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.85);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.14s ease;
+  padding: 4px;
 }
 
 .status-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
 }
 
 .status-clock {
-  font-size: 15px;
-  font-weight: 400;
+  font-size: 17px;
+  font-weight: 300;
   letter-spacing: 0.02em;
-  min-width: 72px;
+  min-width: 78px;
   text-align: right;
 }
 
 /* =========================================================================
-   TOP FUNCTION AREA (PS4 Top Row)
+   VERTICAL CAMERA STAGE (Function Area <-> Content Area)
    ========================================================================= */
+.orbis-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding-top: 2vh;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Authentic PS4 Top Function Area */
 .function-area {
-  padding: 12px 36px 8px;
+  padding: 10px 44px 18px;
   display: flex;
   justify-content: center;
-  opacity: 0.62;
-  transform: translate3d(0, -4px, 0) scale3d(0.95, 0.95, 1);
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  opacity: 0.48;
+  transform: translate3d(0, -6px, 0) scale3d(0.92, 0.92, 1);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
   will-change: transform, opacity;
 }
 
 .function-area.focused-row {
   opacity: 1;
-  transform: translate3d(0, 6px, 0) scale3d(1, 1, 1);
+  transform: translate3d(0, 18px, 0) scale3d(1.04, 1.04, 1);
 }
 
 .function-rail {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 26px;
   flex-wrap: wrap;
   justify-content: center;
 }
@@ -443,84 +401,95 @@ kbd {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  min-width: 82px;
-  padding: 10px 10px 8px;
-  border-radius: 10px;
-  border: 2px solid transparent;
+  gap: 8px;
+  min-width: 72px;
+  padding: 8px 6px;
+  border: none;
   background: transparent;
   cursor: pointer;
-  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease, border-color 0.15s ease;
+  position: relative;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
   will-change: transform;
+  opacity: 0.85;
 }
 
 .func-icon {
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.88);
+  color: #ffffff;
 }
 
 .func-icon svg {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
 }
 
 .func-label {
-  font-size: 11.5px;
-  font-weight: 400;
-  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 300;
+  color: #ffffff;
   white-space: nowrap;
+  opacity: 0;
+  transform: translate3d(0, -4px, 0);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.function-area.focused-row .func-label {
+  opacity: 0.72;
+  transform: translate3d(0, 0, 0);
 }
 
 .func-item.focused,
 .func-item:hover {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: var(--focus-accent);
-  transform: translate3d(0, -3px, 0) scale3d(1.06, 1.06, 1);
+  opacity: 1;
+  transform: translate3d(0, -4px, 0) scale3d(1.18, 1.18, 1);
+}
+
+.func-item.focused .func-icon,
+.func-item:hover .func-icon {
+  filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.9));
 }
 
 .func-item.focused .func-label,
 .func-item:hover .func-label {
-  color: #ffffff;
-  font-weight: 500;
+  opacity: 1;
+  font-weight: 400;
 }
 
 /* =========================================================================
-   MAIN CONTENT AREA (PS4 Horizontal Tile Row)
+   AUTHENTIC PS4 CONTENT AREA (SHARP TOP-ALIGNED SQUARE TILES)
    ========================================================================= */
 .content-area {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+  position: relative;
+  margin-top: 6vh;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
   will-change: transform, opacity;
 }
 
 .content-area.dimmed-row {
-  opacity: 0.45;
-  transform: translate3d(0, 26px, 0) scale3d(0.97, 0.97, 1);
+  opacity: 0.32;
+  transform: translate3d(0, 56px, 0) scale3d(0.95, 0.95, 1);
 }
 
 .content-viewport {
   width: 100%;
   overflow: visible;
-  padding: 26px 0 18px;
+  padding: 10px 0 8px;
 }
 
 .content-rail {
   display: flex;
-  align-items: flex-start;
-  gap: 22px;
+  align-items: flex-start; /* Iconic PS4 top-edge alignment! */
+  gap: 14px;
   will-change: transform;
   contain: layout style;
 }
 
 .content-tile {
-  flex: 0 0 184px;
+  flex: 0 0 158px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -528,49 +497,49 @@ kbd {
   border: none;
   cursor: pointer;
   text-align: left;
-  transform-origin: center bottom;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+  transform-origin: left top;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), margin-right 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
-  opacity: 0.86;
 }
 
+/* Selected PS4 tile expands DOWNWARD & RIGHTWARD while keeping top edge locked */
 .content-tile.active-tile {
-  opacity: 1;
-  transform: translate3d(0, -8px, 0) scale3d(1.14, 1.14, 1);
-  z-index: 4;
+  transform: scale3d(1.48, 1.48, 1);
+  margin-right: 78px; /* Clean space for the 1.48x scaled square */
+  z-index: 5;
 }
 
 .tile-art {
   position: relative;
-  width: 184px;
-  height: 184px;
-  border-radius: 6px;
+  width: 158px;
+  height: 158px;
+  border-radius: 0; /* Real PS4 tiles are SHARP squares */
   overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 12px 26px rgba(0, 12, 42, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+/* Iconic PS4 bright pulsing white focus border */
 .content-tile.focused .tile-art {
-  border: 3px solid #ffffff;
-  box-shadow: 0 0 0 3px var(--focus-accent), 0 22px 46px rgba(0, 0, 0, 0.55);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 0 26px rgba(140, 215, 255, 0.75), 0 18px 38px rgba(0, 10, 38, 0.62);
 }
 
 .tile-gloss {
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, transparent 48%, rgba(0, 0, 0, 0.28) 100%);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.16) 0%, transparent 45%, rgba(0, 0, 0, 0.25) 100%);
   pointer-events: none;
 }
 
 .tile-icon {
-  width: 68px;
-  height: 68px;
-  color: rgba(255, 255, 255, 0.94);
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+  width: 62px;
+  height: 62px;
+  color: #ffffff;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
 }
 
 .tile-icon svg {
@@ -578,148 +547,76 @@ kbd {
   height: 100%;
 }
 
-.tile-chip {
+.tile-art-title {
   position: absolute;
   left: 10px;
-  bottom: 10px;
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  padding: 3px 7px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.45);
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.tile-hz-tag {
-  position: absolute;
-  top: 10px;
   right: 10px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  padding: 2px 6px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.55);
-  color: #4cc2ff;
-  border: 1px solid rgba(76, 194, 255, 0.45);
-}
-
-.tile-caption {
-  margin-top: 10px;
-  font-size: 13px;
+  bottom: 10px;
+  font-size: 12px;
   font-weight: 400;
-  color: var(--text-secondary);
-  width: 184px;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.content-tile.active-tile .tile-caption {
-  color: #ffffff;
-  font-weight: 500;
-}
-
-/* Active Tile Metadata & Action Row */
-.active-tile-meta {
-  padding: 18px clamp(36px, 14vw, 220px) 12px;
-  max-width: 980px;
-}
-
-.meta-primary {
+/* Authentic PS4 "Start" Bar directly beneath the focused 234px square + Title to its right */
+.ps4-active-info {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 6px;
+  align-items: flex-start;
+  gap: 24px;
+  margin-top: 84px; /* Sits cleanly beneath the 1.48x scaled 158px tile */
+  padding-left: clamp(48px, 14vw, 220px);
+  padding-right: 44px;
 }
 
-.meta-badge {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: rgba(76, 194, 255, 0.18);
-  border: 1px solid rgba(76, 194, 255, 0.4);
-  color: #bae6fd;
+.ps4-start-anchor {
+  width: 234px; /* Matches 158 * 1.48 exact width of focused tile! */
+  flex: 0 0 234px;
 }
 
-.meta-title {
-  font-size: clamp(22px, 2.6vw, 32px);
+.ps4-start-bar {
+  width: 100%;
+  height: 34px;
+  background: rgba(0, 20, 62, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-top: none;
+  color: #ffffff;
+  font-size: 15px;
   font-weight: 300;
-  letter-spacing: -0.01em;
-}
-
-.meta-desc {
-  font-size: 14px;
-  color: var(--text-secondary);
-  line-height: 1.5;
-  margin-bottom: 16px;
-  max-width: 640px;
-}
-
-.meta-actions {
+  letter-spacing: 0.02em;
+  cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  justify-content: center;
+  transition: background 0.14s ease, border-color 0.14s ease;
 }
 
-.orbis-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 22px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: linear-gradient(180deg, #1b86f5 0%, #005fc7 100%);
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: transform 0.14s ease, filter 0.14s ease;
+.ps4-start-bar:hover {
+  background: rgba(0, 92, 204, 0.85);
+  border-color: #ffffff;
 }
 
-.orbis-cta:hover {
-  filter: brightness(1.12);
-  transform: translate3d(0, -1px, 0);
+.ps4-title-column {
+  padding-top: 2px;
+  max-width: 620px;
 }
 
-.orbis-cta.small {
-  padding: 7px 14px;
-  font-size: 12.5px;
+.ps4-active-title {
+  font-size: 26px;
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  margin-bottom: 4px;
+  text-shadow: 0 2px 10px rgba(0, 12, 40, 0.5);
 }
 
-.orbis-secondary-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 16px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 400;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background 0.14s ease;
-}
-
-.orbis-secondary-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.orbis-secondary-btn.small {
-  padding: 6px 12px;
-  font-size: 12px;
-}
-
-.orbis-secondary-btn.danger {
-  border-color: rgba(248, 113, 113, 0.45);
-  color: #fecaca;
+.ps4-active-desc {
+  font-size: 13.5px;
+  font-weight: 300;
+  color: var(--text-secondary);
+  line-height: 1.45;
 }
 
 /* PlayStation Button Symbols */
@@ -731,9 +628,9 @@ kbd {
   height: 20px;
   border-radius: 50%;
   font-size: 12px;
-  font-weight: 700;
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(0, 16, 48, 0.45);
 }
 
 .ps-cross { color: #7dd3fc; }
@@ -741,26 +638,17 @@ kbd {
 .ps-triangle { color: #6ee7b7; }
 .ps-square { color: #f9a8d4; }
 
-.key-pill {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  padding: 2px 5px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.16);
-}
-
-/* LiveArea Drawer */
+/* LiveArea Overview Panel (Press Down) */
 .livearea-drawer {
   position: fixed;
-  left: 36px;
-  right: 36px;
-  bottom: 58px;
+  left: 44px;
+  right: 44px;
+  bottom: 54px;
   z-index: 20;
-  background: var(--surface-panel);
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  padding: 24px 28px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  background: rgba(0, 26, 78, 0.92);
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 24px 30px;
 }
 
 .livearea-head {
@@ -773,29 +661,28 @@ kbd {
 
 .livearea-head h3 {
   font-size: 24px;
-  font-weight: 400;
-  margin: 6px 0;
+  font-weight: 300;
+  margin: 4px 0;
 }
 
 .livearea-actions {
   display: flex;
-  gap: 10px;
+  gap: 12px;
 }
 
 .livearea-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
+  gap: 16px;
 }
 
 .la-stat {
-  padding: 12px 14px;
-  border-radius: 8px;
+  padding: 10px 14px;
+  border-left: 2px solid rgba(255, 255, 255, 0.4);
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .la-stat span {
@@ -805,38 +692,32 @@ kbd {
   letter-spacing: 0.06em;
 }
 
-/* Bottom Control Bar */
+/* Minimal Floating Bottom-Right Control Legend (No dark bar) */
 .control-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 12px 36px 16px;
-  font-size: 12px;
-  color: var(--text-secondary);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.34));
+  justify-content: flex-end;
+  padding: 10px 44px 18px;
+  font-size: 13px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .control-hints {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
   flex-wrap: wrap;
 }
 
 .control-hints > span {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-}
-
-.control-brand {
-  color: var(--text-muted);
-  font-size: 11.5px;
+  gap: 6px;
 }
 
 /* =========================================================================
-   FULL-SCREEN SYSTEM OVERLAY (Settings, GoldHEN, Library, Store, etc.)
+   AUTHENTIC PS4 FULL-BLEED SYSTEM OVERLAY (Settings, GoldHEN, Library, Store)
    ========================================================================= */
 .system-overlay {
   position: fixed;
@@ -844,114 +725,105 @@ kbd {
   z-index: 30;
   display: flex;
   flex-direction: column;
-  background: rgba(4, 13, 32, 0.93);
-}
-
-body:not(.ultra-low-latency) .system-overlay,
-body:not(.ultra-low-latency) .quick-menu-panel,
-body:not(.ultra-low-latency) .share-menu-panel,
-body:not(.ultra-low-latency) .options-menu-panel {
-  backdrop-filter: blur(18px);
+  background: var(--ps-overlay-bg);
 }
 
 .overlay-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 36px;
-  border-bottom: 1px solid var(--border-subtle);
-  background: rgba(0, 0, 0, 0.25);
+  padding: 24px 48px 18px;
+  border-bottom: 1px solid var(--border-hairline);
 }
 
 .overlay-title-group {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
 }
 
 .overlay-title-group h2 {
-  font-size: 24px;
-  font-weight: 300;
+  font-size: 28px;
+  font-weight: 200;
 }
 
 .overlay-breadcrumb {
-  font-size: 14px;
-  color: var(--focus-accent);
+  font-size: 16px;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .overlay-back-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 14px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.08);
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  font-size: 13.5px;
   cursor: pointer;
 }
 
 .overlay-back-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .overlay-body {
   flex: 1;
   overflow-y: auto;
-  padding: 28px 36px 40px;
+  padding: 28px 48px 44px;
 }
 
 .split-layout {
   display: grid;
-  grid-template-columns: 250px 1fr;
-  gap: 28px;
-  max-width: 1240px;
+  grid-template-columns: 270px 1fr;
+  gap: 36px;
+  max-width: 1260px;
   margin: 0 auto;
 }
 
 .split-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+  padding-right: 20px;
 }
 
 .sidebar-item {
   text-align: left;
-  padding: 12px 16px;
-  border-radius: 8px;
-  border: 1px solid transparent;
+  padding: 14px 16px;
+  border: 2px solid transparent;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: 16px;
+  font-weight: 300;
   cursor: pointer;
 }
 
 .sidebar-item:hover {
-  background: rgba(255, 255, 255, 0.07);
   color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .sidebar-item.active {
-  background: rgba(76, 194, 255, 0.16);
-  border-color: rgba(76, 194, 255, 0.45);
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .panel-section {
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  padding: 22px 24px;
-  margin-bottom: 20px;
   max-width: 1120px;
-  margin-left: auto;
-  margin-right: auto;
+  margin: 0 auto 28px;
 }
 
 .panel-section h3 {
-  font-size: 17px;
-  font-weight: 500;
-  margin-bottom: 14px;
+  font-size: 19px;
+  font-weight: 300;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 .section-head-row {
@@ -967,78 +839,122 @@ body:not(.ultra-low-latency) .options-menu-panel {
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  padding: 13px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 14px 14px;
+  border: 2px solid transparent;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.setting-row:first-of-type {
-  border-top: none;
+.setting-row:hover {
+  border-color: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .setting-label {
-  font-size: 14.5px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 300;
 }
 
 .setting-sub {
-  font-size: 12.5px;
+  font-size: 13px;
+  font-weight: 300;
   color: var(--text-secondary);
   margin-top: 2px;
 }
 
 .pill-accent {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+}
+
+.orbis-cta {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
-  border-radius: 99px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  background: rgba(76, 194, 255, 0.16);
-  border: 1px solid rgba(76, 194, 255, 0.38);
-  color: #bae6fd;
+  gap: 8px;
+  padding: 9px 20px;
+  border: 1px solid #ffffff;
+  background: rgba(0, 112, 209, 0.75);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.orbis-cta:hover {
+  background: #0070d1;
+}
+
+.orbis-cta.small {
+  padding: 6px 14px;
+  font-size: 13px;
+}
+
+.orbis-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: #ffffff;
+  font-size: 13.5px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.orbis-secondary-btn:hover {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.orbis-secondary-btn.small {
+  padding: 5px 12px;
+  font-size: 12.5px;
+}
+
+.orbis-secondary-btn.danger {
+  border-color: rgba(255, 130, 130, 0.6);
+  color: #fecaca;
 }
 
 .toggle-btn {
   min-width: 68px;
-  padding: 7px 14px;
-  border-radius: 99px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.08);
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: transparent;
   font-family: var(--font-mono);
   font-size: 12px;
-  font-weight: 600;
   cursor: pointer;
 }
 
 .toggle-btn.on {
-  background: #0070d1;
-  border-color: #4cc2ff;
-  color: #ffffff;
+  background: #ffffff;
+  color: #002872;
+  font-weight: 600;
 }
 
 .segmented {
   display: inline-flex;
-  border-radius: 8px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.4);
 }
 
 .segmented button {
-  padding: 7px 14px;
+  padding: 6px 14px;
   border: none;
-  background: rgba(255, 255, 255, 0.05);
-  font-size: 12.5px;
+  background: transparent;
+  font-size: 13px;
   cursor: pointer;
 }
 
 .segmented button.active {
-  background: #0070d1;
-  color: #ffffff;
-  font-weight: 600;
+  background: #ffffff;
+  color: #002872;
+  font-weight: 500;
 }
 
-/* Themes, Library, Store, Captures Grids */
+/* Grids inside System Overlays */
 .theme-grid,
 .library-grid,
 .capture-grid,
@@ -1054,17 +970,15 @@ body:not(.ultra-low-latency) .options-menu-panel {
 .capture-card,
 .wn-card,
 .bookmark-card {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
-  overflow: hidden;
+  background: rgba(0, 18, 56, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   text-decoration: none;
   color: inherit;
 }
 
-.theme-card.selected {
-  border-color: var(--focus-accent);
-  box-shadow: 0 0 0 2px rgba(76, 194, 255, 0.3);
+.theme-card.selected,
+.library-card:hover {
+  border: 2px solid #ffffff;
 }
 
 .theme-preview {
@@ -1077,35 +991,35 @@ body:not(.ultra-low-latency) .options-menu-panel {
   top: 8px;
   right: 8px;
   font-size: 11px;
+  padding: 2px 8px;
+  background: #ffffff;
+  color: #002872;
   font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.65);
-  color: #4ade80;
 }
 
-.theme-info {
+.theme-info,
+.library-meta {
   padding: 12px 14px;
 }
 
-.theme-name {
-  font-size: 14px;
-  font-weight: 500;
+.theme-name,
+.library-title {
+  font-size: 15px;
+  font-weight: 400;
   margin-bottom: 6px;
 }
 
 .theme-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
   margin-bottom: 10px;
 }
 
 .theme-tags span {
-  font-size: 10.5px;
+  font-size: 11px;
   padding: 2px 6px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.24);
   color: var(--text-secondary);
 }
 
@@ -1117,12 +1031,6 @@ body:not(.ultra-low-latency) .options-menu-panel {
 .library-card {
   cursor: pointer;
   text-align: left;
-  transition: transform 0.14s ease, border-color 0.14s ease;
-}
-
-.library-card:hover {
-  transform: translate3d(0, -3px, 0);
-  border-color: var(--focus-accent);
 }
 
 .library-art {
@@ -1133,56 +1041,37 @@ body:not(.ultra-low-latency) .options-menu-panel {
 }
 
 .library-badge {
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 10.5px;
   padding: 2px 6px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.5);
-}
-
-.library-meta {
-  padding: 12px;
-}
-
-.library-title {
-  font-size: 14px;
-  font-weight: 500;
+  background: rgba(0, 0, 0, 0.55);
 }
 
 .library-size {
   font-size: 12px;
   color: var(--text-muted);
-  margin-top: 3px;
 }
 
 .goldhen-banner,
 .store-hero {
   max-width: 1120px;
-  margin: 0 auto 20px;
-  padding: 24px 28px;
-  border-radius: 12px;
+  margin: 0 auto 24px;
+  padding: 22px 26px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  background: linear-gradient(135deg, rgba(180, 115, 16, 0.25), rgba(14, 34, 72, 0.72));
-  border: 1px solid rgba(255, 209, 102, 0.35);
-}
-
-.store-hero {
-  background: linear-gradient(135deg, rgba(0, 112, 209, 0.35), rgba(8, 25, 60, 0.78));
-  border-color: rgba(76, 194, 255, 0.35);
+  background: rgba(0, 18, 56, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.28);
 }
 
 .goldhen-badge {
   display: inline-block;
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: #f59e0b;
-  color: #111827;
+  font-weight: 600;
+  padding: 2px 8px;
+  background: #fbbf24;
+  color: #090d16;
   margin-bottom: 8px;
 }
 
@@ -1191,22 +1080,20 @@ body:not(.ultra-low-latency) .options-menu-panel {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 32px;
-  border: 2px dashed rgba(76, 194, 255, 0.45);
-  border-radius: 10px;
-  background: rgba(76, 194, 255, 0.06);
+  padding: 28px;
+  border: 1px dashed rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.04);
   cursor: pointer;
   text-align: center;
   margin-bottom: 18px;
 }
 
 .dropzone:hover {
-  background: rgba(76, 194, 255, 0.12);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .dropzone-title {
   font-size: 15px;
-  font-weight: 500;
   margin-bottom: 4px;
 }
 
@@ -1220,9 +1107,7 @@ body:not(.ultra-low-latency) .options-menu-panel {
   align-items: center;
   justify-content: space-between;
   padding: 14px 16px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 .storage-bar-wrap {
@@ -1230,16 +1115,14 @@ body:not(.ultra-low-latency) .options-menu-panel {
 }
 
 .storage-bar {
-  height: 12px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.1);
-  overflow: hidden;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.14);
   display: flex;
   margin-bottom: 8px;
 }
 
-.storage-seg.apps { background: #38bdf8; }
-.storage-seg.themes { background: #fbbf24; }
+.storage-seg.apps { background: #ffffff; }
+.storage-seg.themes { background: #7dd3fc; }
 .storage-seg.captures { background: #34d399; }
 .storage-seg.system { background: #64748b; }
 
@@ -1254,7 +1137,7 @@ body:not(.ultra-low-latency) .options-menu-panel {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 10px;
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--text-secondary);
 }
 
@@ -1268,9 +1151,8 @@ body:not(.ultra-low-latency) .options-menu-panel {
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  border-radius: 99px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: transparent;
   cursor: pointer;
 }
 
@@ -1279,8 +1161,8 @@ body:not(.ultra-low-latency) .options-menu-panel {
 }
 
 .led-btn.active {
-  border-color: var(--led);
-  background: rgba(255, 255, 255, 0.15);
+  border: 2px solid #ffffff;
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .capture-card img {
@@ -1307,9 +1189,8 @@ body:not(.ultra-low-latency) .options-menu-panel {
 .orbis-input {
   flex: 1;
   padding: 10px 14px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(0, 14, 42, 0.65);
   font-size: 14px;
 }
 
@@ -1320,6 +1201,7 @@ body:not(.ultra-low-latency) .options-menu-panel {
 
 .wn-card h4 {
   font-size: 16px;
+  font-weight: 400;
   margin: 10px 0 6px;
 }
 
@@ -1337,73 +1219,55 @@ body:not(.ultra-low-latency) .options-menu-panel {
 }
 
 .trophy-pct {
-  font-family: var(--font-mono);
-  font-size: 28px;
-  font-weight: 600;
-  color: #fde68a;
+  font-size: 30px;
+  font-weight: 200;
 }
 
 .trophy-row {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.045);
-  margin-bottom: 8px;
+  padding: 13px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .trophy-row.locked {
-  opacity: 0.52;
+  opacity: 0.48;
 }
 
 .trophy-grade {
-  width: 72px;
+  width: 74px;
   text-align: center;
-  font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 600;
-  padding: 4px 6px;
-  border-radius: 4px;
+  padding: 3px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
 }
 
-.trophy-grade.bronze { background: rgba(180, 83, 9, 0.35); color: #fdba74; }
-.trophy-grade.silver { background: rgba(148, 163, 184, 0.3); color: #e2e8f0; }
-.trophy-grade.gold { background: rgba(234, 179, 8, 0.3); color: #fde047; }
-.trophy-grade.platinum { background: rgba(56, 189, 248, 0.3); color: #bae6fd; }
-
 .trophy-info { flex: 1; }
-.trophy-status { font-size: 12px; color: var(--text-secondary); }
+.trophy-status { font-size: 12.5px; color: var(--text-secondary); }
 
 .profile-hero {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 22px;
 }
 
 .profile-avatar-lg {
-  width: 84px;
-  height: 84px;
+  width: 86px;
+  height: 86px;
   border-radius: 50%;
-  border: 3px solid #0070ff;
+  border: 2px solid #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 26px;
-  font-weight: 600;
-  background: rgba(0, 0, 0, 0.35);
+  font-weight: 300;
 }
 
 .empty-state {
   text-align: center;
   padding: 64px 20px;
   color: var(--text-secondary);
-}
-
-.empty-state h3 {
-  font-size: 20px;
-  color: #ffffff;
-  margin-bottom: 8px;
 }
 
 /* =========================================================================
@@ -1429,7 +1293,7 @@ body:not(.ultra-low-latency) .options-menu-panel {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(2, 10, 26, 0.96);
+  background: #002364;
 }
 
 .game-splash-card {
@@ -1443,10 +1307,8 @@ body:not(.ultra-low-latency) .options-menu-panel {
 .splash-chip {
   font-family: var(--font-mono);
   font-size: 11px;
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: rgba(76, 194, 255, 0.16);
-  color: #bae6fd;
+  padding: 3px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
 }
 
 .game-hud {
@@ -1468,33 +1330,19 @@ body:not(.ultra-low-latency) .options-menu-panel {
   gap: 14px;
 }
 
-.game-hud-title {
-  font-weight: 600;
-  font-size: 14px;
-}
-
-.game-hud-score {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: #7dd3fc;
-}
+.game-hud-title { font-weight: 400; font-size: 14px; }
+.game-hud-score { font-family: var(--font-mono); font-size: 13px; color: #7dd3fc; }
 
 .game-hud-btn {
-  padding: 6px 12px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
   background: rgba(0, 0, 0, 0.5);
   font-size: 12px;
   cursor: pointer;
 }
 
-.game-hud-btn.danger {
-  border-color: rgba(248, 113, 113, 0.5);
-  color: #fecaca;
-}
-
 /* =========================================================================
-   QUICK MENU / SHARE MENU / OPTIONS DRAWERS & OSK
+   AUTHENTIC PS4 QUICK MENU / SHARE MENU / OPTIONS DRAWER
    ========================================================================= */
 .quick-menu,
 .share-menu,
@@ -1507,7 +1355,7 @@ body:not(.ultra-low-latency) .options-menu-panel {
 .quick-menu-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.42);
 }
 
 .quick-menu-panel,
@@ -1516,82 +1364,75 @@ body:not(.ultra-low-latency) .options-menu-panel {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: min(360px, 88vw);
-  background: rgba(6, 16, 38, 0.96);
-  border-right: 1px solid var(--border-subtle);
-  padding: 26px 22px;
+  width: min(350px, 86vw);
+  background: var(--ps-qm-bg);
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 28px 20px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 
 .quick-menu-panel,
-.share-menu-panel {
-  left: 0;
-}
+.share-menu-panel { left: 0; }
 
 .options-menu-panel {
   right: 0;
   border-right: none;
-  border-left: 1px solid var(--border-subtle);
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .qm-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border-subtle);
-  margin-bottom: 6px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  margin-bottom: 8px;
 }
 
 .qm-title {
-  font-size: 20px;
-  font-weight: 400;
+  font-size: 21px;
+  font-weight: 300;
 }
 
 .qm-group {
   padding: 10px 12px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
 }
 
 .qm-label {
-  font-size: 12.5px;
+  font-size: 13px;
   margin-bottom: 8px;
   color: var(--text-secondary);
 }
 
-.qm-group input[type='range'] {
-  width: 100%;
-}
+.qm-group input[type='range'] { width: 100%; }
 
 .qm-item {
   text-align: left;
   padding: 12px 14px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.05);
-  font-size: 14px;
+  border: 2px solid transparent;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 300;
   cursor: pointer;
 }
 
 .qm-item:hover {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: var(--focus-accent);
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .qm-item.accent {
-  background: rgba(0, 112, 209, 0.35);
-  border-color: rgba(76, 194, 255, 0.5);
+  border-left: 3px solid #4cc2ff;
+  background: rgba(0, 112, 209, 0.25);
 }
 
 .qm-item.danger {
-  border-color: rgba(248, 113, 113, 0.45);
   color: #fecaca;
 }
 
-/* OSK Modal */
+/* OSK */
 .osk-modal {
   position: fixed;
   inset: 0;
@@ -1605,63 +1446,39 @@ body:not(.ultra-low-latency) .options-menu-panel {
 
 .osk-panel {
   width: min(760px, 96vw);
-  background: rgba(7, 18, 42, 0.98);
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
+  background: #0b162c;
+  border: 1px solid rgba(255, 255, 255, 0.3);
   padding: 18px;
 }
 
-.osk-top {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.osk-keys {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.osk-row {
-  display: flex;
-  gap: 6px;
-}
+.osk-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.osk-keys { display: flex; flex-direction: column; gap: 6px; }
+.osk-row { display: flex; gap: 6px; }
 
 .osk-key {
   flex: 1;
   padding: 11px 6px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
   font-size: 14px;
   cursor: pointer;
 }
 
-.osk-key:hover {
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.osk-key.accent {
-  background: #0070d1;
-  border-color: #4cc2ff;
-  font-weight: 600;
-}
+.osk-key:hover { border-color: #ffffff; background: rgba(255, 255, 255, 0.16); }
+.osk-key.accent { background: #0070d1; border-color: #ffffff; }
 
 /* =========================================================================
-   GOLDHEN 240HZ PERFORMANCE TELEMETRY HUD
+   GOLDHEN 240HZ PERFORMANCE TELEMETRY HUD (BOTTOM-RIGHT)
    ========================================================================= */
 .perf-hud {
   position: fixed;
-  bottom: 58px;
-  right: 24px;
+  bottom: 54px;
+  right: 28px;
   z-index: 60;
-  width: 264px;
+  width: 260px;
   padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(4, 10, 24, 0.88);
-  border: 1px solid rgba(76, 194, 255, 0.35);
+  background: rgba(4, 12, 28, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   font-family: var(--font-mono);
   pointer-events: none;
 }
@@ -1674,19 +1491,9 @@ body:not(.ultra-low-latency) .options-menu-panel {
   margin-bottom: 4px;
 }
 
-.perf-tag {
-  color: #fbbf24;
-  font-weight: 600;
-}
-
-.perf-fps strong {
-  color: #4ade80;
-  font-size: 14px;
-}
-
-.perf-ms {
-  color: #7dd3fc;
-}
+.perf-tag { color: #fbbf24; font-weight: 500; }
+.perf-fps strong { color: #4ade80; font-size: 14px; }
+.perf-ms { color: #7dd3fc; }
 
 .perf-hud-sub {
   display: flex;
@@ -1701,16 +1508,15 @@ body:not(.ultra-low-latency) .options-menu-panel {
   height: 44px;
   display: block;
   background: rgba(0, 0, 0, 0.35);
-  border-radius: 4px;
 }
 
 /* =========================================================================
-   PS4 TOP-LEFT NOTIFICATION TOASTS & REST MODE
+   AUTHENTIC PS4 TOP-LEFT WHITE NOTIFICATION TOASTS & REST MODE
    ========================================================================= */
 .toast-container {
   position: fixed;
-  top: 64px;
-  left: 28px;
+  top: 56px;
+  left: 32px;
   z-index: 65;
   display: flex;
   flex-direction: column;
@@ -1721,13 +1527,11 @@ body:not(.ultra-low-latency) .options-menu-panel {
 .orbis-toast {
   display: flex;
   align-items: stretch;
-  min-width: 290px;
-  max-width: 380px;
-  background: rgba(8, 16, 34, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+  min-width: 300px;
+  max-width: 390px;
+  background: rgba(248, 250, 255, 0.96);
+  color: #111827;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
   opacity: 0;
   transform: translate3d(-24px, 0, 0);
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
@@ -1740,28 +1544,17 @@ body:not(.ultra-low-latency) .options-menu-panel {
 }
 
 .toast-accent {
-  width: 4px;
-  background: var(--focus-accent);
+  width: 5px;
+  background: #0070d1;
 }
 
 .orbis-toast.trophy .toast-accent {
-  background: #fbbf24;
+  background: #f59e0b;
 }
 
-.toast-body {
-  padding: 11px 14px;
-}
-
-.toast-title {
-  font-size: 13px;
-  font-weight: 600;
-  margin-bottom: 2px;
-}
-
-.toast-sub {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
+.toast-body { padding: 11px 16px; }
+.toast-title { font-size: 13.5px; font-weight: 600; color: #0f172a; margin-bottom: 2px; }
+.toast-sub { font-size: 12px; font-weight: 400; color: #475569; }
 
 .rest-mode-screen {
   position: fixed;
@@ -1779,8 +1572,7 @@ body:not(.ultra-low-latency) .options-menu-panel {
 
 .rest-pulse {
   width: 56px;
-  height: 6px;
-  border-radius: 99px;
+  height: 5px;
   background: #f59e0b;
   box-shadow: 0 0 24px #f59e0b;
   animation: restBreath 2.8s ease-in-out infinite;
@@ -1792,18 +1584,7 @@ body:not(.ultra-low-latency) .options-menu-panel {
 }
 
 @media (max-width: 900px) {
-  .profile-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .split-layout {
-    grid-template-columns: 1fr;
-  }
-  .livearea-stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .status-bar,
-  .control-bar {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
+  .split-layout { grid-template-columns: 1fr; }
+  .livearea-stats { grid-template-columns: repeat(2, 1fr); }
+  .ps4-active-info { flex-direction: column; gap: 12px; }
 }
