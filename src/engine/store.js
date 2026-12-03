@@ -142,15 +142,16 @@ export const DEFAULT_TILES = [
 ];
 
 export const FUNCTION_ITEMS = [
-  { id: 'notifications', label: 'Notifications', icon: 'bell' },
-  { id: 'friends', label: 'Friends', icon: 'users' },
-  { id: 'messages', label: 'Messages', icon: 'mail' },
-  { id: 'party', label: 'Party', icon: 'mic' },
-  { id: 'profile', label: 'Profile', icon: 'user' },
-  { id: 'trophies', label: 'Trophies', icon: 'trophy' },
-  { id: 'settings', label: 'Settings', icon: 'settings' },
-  { id: 'goldhen', label: 'GoldHEN', icon: 'goldhen' },
-  { id: 'power', label: 'Power', icon: 'power' },
+  { id: 'ps-store', label: 'PlayStation Store', icon: 'bag', homeVisible: true, homeAnchor: 0 },
+  { id: 'notifications', label: 'Notifications', icon: 'bell', homeVisible: true, homeAnchor: 1, badge: '6' },
+  { id: 'friends', label: 'Friends', icon: 'users', homeVisible: true, homeAnchor: 2, badge: '7' },
+  { id: 'messages', label: 'Messages', icon: 'mail', homeVisible: false, homeAnchor: 2 },
+  { id: 'party', label: 'Party', icon: 'mic', homeVisible: false, homeAnchor: 2 },
+  { id: 'profile', label: 'Profile', icon: 'user', homeVisible: true, homeAnchor: 3, isProfile: true },
+  { id: 'trophies', label: 'Trophies', icon: 'trophy', homeVisible: true, homeAnchor: 4, isTrophy: true },
+  { id: 'settings', label: 'Settings', icon: 'settings', homeVisible: false, homeAnchor: 4 },
+  { id: 'goldhen', label: 'GoldHEN', icon: 'goldhen', homeVisible: false, homeAnchor: 4 },
+  { id: 'power', label: 'Power', icon: 'power', homeVisible: false, homeAnchor: 4 },
 ];
 
 function createInitialState() {

@@ -56,74 +56,35 @@
 
     <!-- Main Authentic PS4 Home Screen (Matches Reference Layout) -->
     <main id="orbis-shell" class="orbis-shell hidden" aria-label="OpenOrbis-OS Home Screen">
-      <!-- Top PS4 Status Bar (Exactly like PS4: PS+, Notifications, Friends, Profile, Trophies, Clock) -->
-      <header class="ps4-topbar" id="status-bar">
-        <div class="topbar-group-left">
-          <button class="ps4-top-icon ps-plus-icon" id="btn-top-store" title="PlayStation Plus / Store">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="#facc15">
-              <path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7V3z" />
-            </svg>
-          </button>
-          <button class="ps4-top-icon" id="btn-top-notifs" title="Notifications">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="#ffffff">
-              <path d="M12 2C6.48 2 2 5.92 2 10.75c0 2.43 1.13 4.62 2.97 6.2L4 21.5l4.43-1.85c1.12.32 2.32.5 3.57.5 5.52 0 10-3.92 10-8.75S17.52 2 12 2zm1 13h-2v-5h2v5zm0-7h-2V6h2v2z" />
-            </svg>
-          </button>
-          <button class="status-plain-btn hidden" id="status-suspended-chip" title="Resume suspended application">
-            <span class="led-dot" style="background:#fbbf24"></span>
-            <span id="status-suspended-text">Resume</span>
-          </button>
-        </div>
-
-        <div class="topbar-group-center">
-          <button class="ps4-top-friends" id="btn-top-friends" title="Friends Online">
-            <span class="friends-count-row"><span class="online-dot"></span><span>7</span></span>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="#ffffff">
-              <rect x="3" y="8" width="11" height="11" rx="2" />
-              <rect x="10" y="4" width="11" height="11" rx="2" opacity="0.88" />
-            </svg>
-          </button>
-
-          <button class="ps4-top-profile" id="status-player-pill" title="Switch Player (Alt+1..4)">
-            <span class="controller-led" id="status-controller-led"></span>
-            <span class="player-avatar-sq" id="status-player-avatar">P1</span>
-            <span class="player-name" id="status-player-name">stormiewormie</span>
-          </button>
-
-          <button class="ps4-top-trophies" id="status-trophy-count" title="Trophies">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="#ffffff">
-              <path d="M18 4V2H6v2H2v4c0 2.76 2.24 5 5 5h.18A5.99 5.99 0 0 0 11 16.92V19H8v2h8v-2h-3v-2.08A5.99 5.99 0 0 0 16.82 13H17c2.76 0 5-2.24 5-5V4h-4ZM4 8V6h2v5a3 3 0 0 1-2-3Zm16 0a3 3 0 0 1-2 3V6h2v2Z" />
-            </svg>
-            <span class="trophy-star">★</span>
-            <span id="status-trophy-num">14</span>
-          </button>
-        </div>
-
-        <div class="topbar-group-right">
-          <button class="ps4-top-subtle" id="status-hz-badge" title="GoldHEN 240Hz HUD (F4)">
-            <span id="status-fps-val">--</span> FPS
-          </button>
-          <span class="hidden" id="status-hz-val">--Hz</span>
-          <span class="hidden" id="status-gamepad-chip"><span id="status-gamepad-text">Keyboard / Mouse</span></span>
-          <button class="ps4-top-icon subtle-icon" id="btn-mute-toggle" title="Mute / Unmute (M)" aria-label="Toggle Audio">
-            <svg id="icon-audio-on" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-              <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z" />
-            </svg>
-            <svg id="icon-audio-off" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-              <path d="M4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3z" />
-            </svg>
-          </button>
-          <button class="ps4-top-icon subtle-icon" id="btn-quick-menu" title="Quick Menu (F1)" aria-label="Quick Menu">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-              <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" />
-            </svg>
-          </button>
-          <time class="status-clock" id="status-clock">23:59</time>
-        </div>
+      <!-- Pinned Top-Right Clock & Subtle Controls (Always stays top-right like IMG_9810/IMG_9811) -->
+      <header class="ps4-clock-strip" id="status-bar">
+        <button class="status-plain-btn hidden" id="status-suspended-chip" title="Resume suspended application">
+          <span class="led-dot" style="background:#fbbf24"></span>
+          <span id="status-suspended-text">Resume</span>
+        </button>
+        <button class="ps4-top-subtle" id="status-hz-badge" title="GoldHEN 240Hz HUD (F4)">
+          <span id="status-fps-val">--</span> FPS
+        </button>
+        <span class="hidden" id="status-hz-val">--Hz</span>
+        <span class="hidden" id="status-gamepad-chip"><span id="status-gamepad-text">Keyboard / Mouse</span></span>
+        <button class="ps4-top-icon subtle-icon" id="btn-mute-toggle" title="Mute / Unmute (M)" aria-label="Toggle Audio">
+          <svg id="icon-audio-on" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z" />
+          </svg>
+          <svg id="icon-audio-off" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+            <path d="M4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3z" />
+          </svg>
+        </button>
+        <button class="ps4-top-icon subtle-icon" id="btn-quick-menu" title="Quick Menu (F1)" aria-label="Quick Menu">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+            <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" />
+          </svg>
+        </button>
+        <time class="status-clock" id="status-clock">1:13 AM</time>
       </header>
 
-      <!-- Hidden-until-focused PS4 Top Function Area (Press ↑ or T) -->
-      <nav class="function-area" id="function-area" aria-label="Function Area">
+      <!-- Single Unified Morphing PS4 Function Icon Layer (Moves smoothly from top bar down to ~68% height) -->
+      <nav class="function-morph-layer" id="function-area" aria-label="Function Area">
         <div class="function-rail" id="function-rail" role="menubar"></div>
       </nav>
 

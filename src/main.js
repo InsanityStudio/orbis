@@ -31,14 +31,17 @@ class OpenOrbisApp {
     // Shell state
     this.phase = 'boot'; // 'boot' | 'login' | 'home' | 'game' | 'rest'
     this.focusRow = 'content'; // 'function' | 'content' | 'livearea'
-    this.functionIndex = 6; // Default highlight on Settings when going up
-    this.contentIndex = 2; // Start focused on 240Hz Motion Test / Wave Runner showcase
+    this.functionIndex = 7; // Default highlight on Settings (like IMG_9810.png)
+    this.contentIndex = 2; // Start focused on Wave Runner 240
     this.loginIndex = this.store.state.activeProfileIndex;
 
-    // 240Hz Spring Physics state for horizontal content rail
+    // 240Hz Spring Physics state for horizontal content rail & Home <-> Function Area morph
     this.railCurrentX = 0;
     this.railTargetX = 0;
     this.tileStride = 156; // 152px sharp square tile + 4px gap
+    this.funcMorph = 0; // 0 = Home top bar, 1 = Function Area centered row (IMG_9810.png)
+    this.targetFuncMorph = 0;
+    this.funcEls = [];
 
     // DOM references
     this.elBoot = document.getElementById('boot-screen');
@@ -100,6 +103,7 @@ class OpenOrbisApp {
       this.wave.resize();
       if (this.games.hasActiveGame()) this.games.resize();
       this._updateRailTarget();
+      this._applyFuncMorph();
     });
 
     // Horizontal mouse wheel scrolling on Home screen
@@ -301,27 +305,131 @@ class OpenOrbisApp {
   // HOME SCREEN BUILDING & 240HZ RAIL PHYSICS
   // -------------------------------------------------------------------------
   _buildFunctionBar() {
-    this.elFuncRail.innerHTML = FUNCTION_ITEMS.map(
-      (item, idx) => `
-      <button class="func-item" data-idx="${idx}" data-id="${item.id}" role="menuitem">
-        <span class="func-icon">${getIconSvg(item.icon)}</span>
-        <span class="func-label">${item.label}</span>
-      </button>
-    `
-    ).join('');
+    const p = this.store.getActiveProfile();
+    const unlockedCount = this.store.state.trophies.filter((t) => t.unlocked).length;
 
-    this.elFuncRail.querySelectorAll('.func-item').forEach((btn) => {
+    this.elFuncRail.innerHTML = FUNCTION_ITEMS.map((item, idx) => {
+      let innerHtml = '';
+      if (item.isProfile) {
+        innerHtml = `
+          <span class="func-icon-wrap">
+            <span class="func-profile-avatar" id="status-player-avatar">${p.tag}</span>
+          </span>
+          <span class="func-home-extra" data-home-extra>
+            <span class="controller-led" id="status-controller-led" style="background:${p.led}"></span>
+            <span class="player-name" id="status-player-name">${p.name}</span>
+          </span>
+        `;
+      } else if (item.isTrophy) {
+        innerHtml = `
+          <span class="func-icon-wrap">${getIconSvg(item.icon)}</span>
+          <span class="func-home-extra" data-home-extra>
+            <span class="trophy-star">★</span>
+            <span id="status-trophy-num">${unlockedCount}</span>
+          </span>
+        `;
+      } else {
+        innerHtml = `
+          <span class="func-icon-wrap">
+            ${getIconSvg(item.icon)}
+            ${item.badge ? `<span class="func-badge">${item.badge}</span>` : ''}
+          </span>
+        `;
+      }
+      return `
+        <button class="func-item" data-idx="${idx}" data-id="${item.id}" role="menuitem">
+          ${innerHtml}
+          <span class="func-label">${item.label}</span>
+        </button>
+      `;
+    }).join('');
+
+    this.funcEls = Array.from(this.elFuncRail.querySelectorAll('.func-item'));
+
+    this.funcEls.forEach((btn) => {
       btn.addEventListener('mouseenter', () => {
         if (this.phase !== 'home' || this.overlays.isAnyOpen()) return;
-        this.functionIndex = Number(btn.dataset.idx);
-        this._setFocusRow('function', true);
+        if (this.focusRow === 'function') {
+          const idx = Number(btn.dataset.idx);
+          if (idx !== this.functionIndex) {
+            this.functionIndex = idx;
+            this._syncSelectionClasses();
+            this._applyFuncMorph();
+          }
+        }
       });
       btn.addEventListener('click', () => {
-        this.functionIndex = Number(btn.dataset.idx);
-        this.audio.play('decide');
-        this.overlays.openApp(btn.dataset.id);
+        const idx = Number(btn.dataset.idx);
+        this.functionIndex = idx;
+        if (this.focusRow !== 'function') {
+          this._setFocusRow('function');
+        } else {
+          this.audio.play('decide');
+          this.overlays.openApp(btn.dataset.id);
+        }
       });
     });
+
+    this._applyFuncMorph();
+  }
+
+  _applyFuncMorph() {
+    if (!this.funcEls.length) return;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const m = this.funcMorph; // 0 = Home top bar (IMG_9791), 1 = Function Area row (IMG_9810)
+
+    // Exact Home anchor X positions matching IMG_9791.jpeg / IMG_9811.png
+    const homeAnchorsX = [
+      vw * 0.08, // 0: PS Store
+      vw * 0.145, // 1: Notifications
+      vw * 0.39, // 2: Friends (Messages & Party tuck here)
+      vw * 0.52, // 3: Profile (+ username)
+      vw * 0.69, // 4: Trophies (Settings, GoldHEN, Power tuck here)
+    ];
+    const homeY = 74;
+
+    // Exact Function Area centered row matching IMG_9810.png (~66% down the screen)
+    const count = FUNCTION_ITEMS.length;
+    const funcStartX = vw * 0.11;
+    const funcEndX = vw * 0.89;
+    const funcStep = (funcEndX - funcStartX) / Math.max(1, count - 1);
+    const funcY = Math.max(240, vh * 0.64);
+
+    for (let i = 0; i < this.funcEls.length; i++) {
+      const el = this.funcEls[i];
+      const item = FUNCTION_ITEMS[i];
+      const hx = homeAnchorsX[item.homeAnchor] ?? vw * 0.5;
+      const fx = funcStartX + i * funcStep;
+
+      const x = hx + (fx - hx) * m;
+      const y = homeY + (funcY - homeY) * m;
+
+      // Focused icon scales up brightly when in Function Area (like Settings in IMG_9810.png)
+      const isFocusedFunc = i === this.functionIndex && m > 0.35;
+      const scale = isFocusedFunc ? 1 + 0.36 * m : 1 + 0.06 * m;
+
+      // Icons tucked behind Friends/Trophies fade in cleanly as they spread out!
+      const opacity = item.homeVisible ? 0.86 + 0.14 * m : Math.max(0, Math.min(1, (m - 0.08) / 0.72));
+
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate3d(-50%, -50%, 0) scale3d(${scale.toFixed(3)}, ${scale.toFixed(3)}, 1)`;
+      el.style.opacity = opacity.toFixed(3);
+      el.style.pointerEvents = opacity > 0.25 ? 'auto' : 'none';
+
+      // Fade out Profile username & Trophy star/count as icons glide down into Function Area
+      const extra = el.querySelector('[data-home-extra]');
+      if (extra) {
+        const extraOp = Math.max(0, 1 - m * 2.2);
+        extra.style.opacity = extraOp.toFixed(3);
+        extra.style.display = extraOp <= 0.02 ? 'none' : 'inline-flex';
+      }
+    }
+
+    // Main Content Area slides down to the bottom edge and fades (IMG_9811 -> IMG_9810)
+    const contentShiftY = m * Math.max(260, vh * 0.56);
+    const contentOpacity = 1 - m * 0.55;
+    this.elContentArea.style.transform = `translate3d(0, ${contentShiftY.toFixed(1)}px, 0)`;
+    this.elContentArea.style.opacity = contentOpacity.toFixed(3);
   }
 
   _buildContentRail() {
@@ -370,6 +478,7 @@ class OpenOrbisApp {
     this.focusRow = row;
 
     const isFunc = row === 'function';
+    this.targetFuncMorph = isFunc ? 1 : 0;
     this.elFuncArea.classList.toggle('focused-row', isFunc);
     this.elContentArea.classList.toggle('dimmed-row', isFunc);
     this.wave.setFunctionAreaActive(isFunc);
@@ -466,6 +575,7 @@ class OpenOrbisApp {
     if (next !== this.functionIndex) {
       this.functionIndex = next;
       this._syncSelectionClasses();
+      this._applyFuncMorph();
       this.audio.play('cursor');
     }
   }
@@ -900,7 +1010,7 @@ class OpenOrbisApp {
       // 2. Render WebGL2 PS4 Wave background (automatically skipped during full-screen gameplay)
       this.wave.render(dt);
 
-      // 3. Critically-damped 240Hz spring physics for horizontal Content Rail (translate3d only!)
+      // 3. Critically-damped 240Hz spring physics for horizontal Content Rail & Home <-> Function Area morph
       if (this.phase === 'home') {
         const diff = this.railTargetX - this.railCurrentX;
         if (Math.abs(diff) > 0.08) {
@@ -910,6 +1020,16 @@ class OpenOrbisApp {
         } else if (diff !== 0) {
           this.railCurrentX = this.railTargetX;
           this.elContentRail.style.transform = `translate3d(${this.railCurrentX.toFixed(2)}px, 0, 0)`;
+        }
+
+        const mDiff = this.targetFuncMorph - this.funcMorph;
+        if (Math.abs(mDiff) > 0.0005) {
+          const mAlpha = 1 - Math.exp(-13.5 * dt);
+          this.funcMorph += mDiff * mAlpha;
+          this._applyFuncMorph();
+        } else if (mDiff !== 0) {
+          this.funcMorph = this.targetFuncMorph;
+          this._applyFuncMorph();
         }
       }
 
