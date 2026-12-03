@@ -135,13 +135,13 @@ export const BUILTIN_THEMES = [
     category: 'System',
     mode: 0,
     tags: ['Dynamic', '240Hz WebGL2', 'Flow'],
-    focusColor: '#4cc2ff',
-    top: [0.012, 0.11, 0.33],
-    mid: [0.008, 0.21, 0.56],
-    bot: [0.004, 0.055, 0.19],
-    ribbonA: [0.06, 0.46, 0.96],
-    ribbonB: [0.24, 0.74, 1.0],
-    previewGradient: 'linear-gradient(135deg, #021238 0%, #003791 52%, #1982e8 100%)',
+    focusColor: '#ffffff',
+    top: [0.024, 0.228, 0.65],
+    mid: [0.012, 0.175, 0.54],
+    bot: [0.004, 0.11, 0.39],
+    ribbonA: [0.04, 0.34, 0.92],
+    ribbonB: [0.16, 0.56, 1.0],
+    previewGradient: 'linear-gradient(135deg, #063aa6 0%, #032c8c 55%, #011f6b 100%)',
   },
   {
     id: 'flow-gold',
@@ -397,30 +397,28 @@ export class WaveBackgroundEngine {
     const h = this.canvas.height;
     const t = this.time;
 
-    const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#031c54');
-    grad.addColorStop(0.55, '#02358f');
-    grad.addColorStop(1, '#010e30');
+    const grad = ctx.createLinearGradient(0, 0, w * 0.4, h);
+    grad.addColorStop(0, '#073ba8');
+    grad.addColorStop(0.55, '#032b8a');
+    grad.addColorStop(1, '#021e66');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
+    // Sweeping lower-right translucent PS4 Flow ribbon (matching reference screenshot)
     ctx.save();
-    ctx.globalCompositeOperation = 'screen';
-    for (let layer = 0; layer < 3; layer++) {
+    for (let layer = 0; layer < 2; layer++) {
       ctx.beginPath();
-      const baseY = h * (0.48 + layer * 0.06 - this.funcShift * 0.08);
-      ctx.moveTo(0, h);
-      for (let x = 0; x <= w; x += Math.max(24, w / 40)) {
-        const nx = x / w;
-        const y =
-          baseY +
-          Math.sin(nx * (2.6 + layer * 0.7) + t * (0.7 + layer * 0.25)) * (h * 0.07) +
-          Math.cos(nx * 4.1 - t * 0.5 + layer) * (h * 0.03);
+      const baseY = h * (0.86 + layer * 0.06 - this.funcShift * 0.1);
+      ctx.moveTo(w * 0.28, h);
+      for (let x = w * 0.28; x <= w; x += Math.max(24, w / 36)) {
+        const nx = (x - w * 0.28) / (w * 0.72);
+        const curve = Math.sin(nx * 2.5 + t * (0.55 + layer * 0.18)) * (h * 0.085);
+        const y = baseY - nx * (h * 0.16) + curve;
         ctx.lineTo(x, y);
       }
       ctx.lineTo(w, h);
       ctx.closePath();
-      ctx.fillStyle = layer === 0 ? 'rgba(20, 118, 245, 0.22)' : layer === 1 ? 'rgba(64, 185, 255, 0.16)' : 'rgba(130, 215, 255, 0.1)';
+      ctx.fillStyle = layer === 0 ? 'rgba(22, 118, 255, 0.24)' : 'rgba(86, 178, 255, 0.16)';
       ctx.fill();
     }
     ctx.restore();

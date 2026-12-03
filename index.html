@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#003791" />
+    <meta name="theme-color" content="#043399" />
     <meta
       name="description"
       content="OpenOrbis-OS Web — Authentic PlayStation 4 Orbis OS browser shell with WebGL2 Flow Wave, GoldHEN, shadPS4 Web Runtime, and 240Hz frame pacing."
@@ -18,20 +18,20 @@
     <link rel="stylesheet" href="./src/styles/orbis.css" />
   </head>
   <body>
-    <!-- Full-Bleed 240Hz WebGL2 PS4 Blue Wave Background -->
+    <!-- Full-Bleed 240Hz WebGL2 PS4 Cobalt Blue Wave -->
     <canvas id="orbis-wave-canvas" aria-hidden="true"></canvas>
     <div id="custom-bg-layer" class="custom-bg-layer hidden" aria-hidden="true"></div>
     <div id="function-dimmer" class="function-dimmer" aria-hidden="true"></div>
 
-    <!-- Authentic PS4 Boot & "Who is using this controller?" Login -->
+    <!-- Authentic PS4 Boot & Profile Login -->
     <section id="boot-screen" class="boot-screen" aria-label="OpenOrbis-OS Boot Sequence">
       <div class="boot-stage boot-logo-stage" id="boot-logo-stage">
         <div class="boot-emblem" aria-hidden="true">
-          <svg viewBox="0 0 120 120" width="88" height="88" fill="none">
+          <svg viewBox="0 0 120 120" width="84" height="84" fill="none">
             <circle cx="60" cy="60" r="46" stroke="currentColor" stroke-width="2" opacity="0.28" />
             <path d="M60 14 A46 46 0 0 1 106 60" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
-            <circle cx="60" cy="60" r="24" stroke="#ffffff" stroke-width="2" opacity="0.75" />
-            <circle cx="60" cy="60" r="6" fill="#ffffff" />
+            <circle cx="60" cy="60" r="22" stroke="#ffffff" stroke-width="2" opacity="0.78" />
+            <circle cx="60" cy="60" r="5" fill="#ffffff" />
           </svg>
         </div>
         <h1 class="boot-title">OpenOrbis-OS</h1>
@@ -54,97 +54,131 @@
       </div>
     </section>
 
-    <!-- Main Authentic PS4 Orbis OS Home Screen -->
+    <!-- Main Authentic PS4 Home Screen (Matches Reference Layout) -->
     <main id="orbis-shell" class="orbis-shell hidden" aria-label="OpenOrbis-OS Home Screen">
-      <!-- Minimal Floating PS4 Top-Right Status Info (No dark bar, no pills) -->
-      <header class="status-bar" id="status-bar">
-        <div class="status-left">
+      <!-- Top PS4 Status Bar (Exactly like PS4: PS+, Notifications, Friends, Profile, Trophies, Clock) -->
+      <header class="ps4-topbar" id="status-bar">
+        <div class="topbar-group-left">
+          <button class="ps4-top-icon ps-plus-icon" id="btn-top-store" title="PlayStation Plus / Store">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="#facc15">
+              <path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7V3z" />
+            </svg>
+          </button>
+          <button class="ps4-top-icon" id="btn-top-notifs" title="Notifications">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="#ffffff">
+              <path d="M12 2C6.48 2 2 5.92 2 10.75c0 2.43 1.13 4.62 2.97 6.2L4 21.5l4.43-1.85c1.12.32 2.32.5 3.57.5 5.52 0 10-3.92 10-8.75S17.52 2 12 2zm1 13h-2v-5h2v5zm0-7h-2V6h2v2z" />
+            </svg>
+          </button>
           <button class="status-plain-btn hidden" id="status-suspended-chip" title="Resume suspended application">
             <span class="led-dot" style="background:#fbbf24"></span>
             <span id="status-suspended-text">Resume</span>
           </button>
-          <span class="status-subtle-text" id="status-gamepad-chip">
-            <span id="status-gamepad-text">Keyboard / Mouse</span>
-          </span>
         </div>
 
-        <div class="status-right">
-          <button class="status-plain-btn" id="status-player-pill" title="Switch Player (Alt+1..4)">
+        <div class="topbar-group-center">
+          <button class="ps4-top-friends" id="btn-top-friends" title="Friends Online">
+            <span class="friends-count-row"><span class="online-dot"></span><span>7</span></span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="#ffffff">
+              <rect x="3" y="8" width="11" height="11" rx="2" />
+              <rect x="10" y="4" width="11" height="11" rx="2" opacity="0.88" />
+            </svg>
+          </button>
+
+          <button class="ps4-top-profile" id="status-player-pill" title="Switch Player (Alt+1..4)">
             <span class="controller-led" id="status-controller-led"></span>
-            <span class="player-avatar-mini" id="status-player-avatar">P1</span>
+            <span class="player-avatar-sq" id="status-player-avatar">P1</span>
             <span class="player-name" id="status-player-name">stormiewormie</span>
           </button>
-          <button class="status-plain-btn" id="status-trophy-count" title="Trophies">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-              <path d="M18 4V2H6v2H2v4c0 2.76 2.24 5 5 5h.18A5.99 5.99 0 0 0 11 16.92V19H8v2h8v-2h-3v-2.08A5.99 5.99 0 0 0 16.82 13H17c2.76 0 5-2.24 5-5V4h-4ZM4 8V6h2v5a3 3 0 0 1-2-3Zm16 0a3 3 0 0 1-2 3V6h2v2Z"/>
+
+          <button class="ps4-top-trophies" id="status-trophy-count" title="Trophies">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="#ffffff">
+              <path d="M18 4V2H6v2H2v4c0 2.76 2.24 5 5 5h.18A5.99 5.99 0 0 0 11 16.92V19H8v2h8v-2h-3v-2.08A5.99 5.99 0 0 0 16.82 13H17c2.76 0 5-2.24 5-5V4h-4ZM4 8V6h2v5a3 3 0 0 1-2-3Zm16 0a3 3 0 0 1-2 3V6h2v2Z" />
             </svg>
-            <span id="status-trophy-num">0</span>
+            <span class="trophy-star">★</span>
+            <span id="status-trophy-num">14</span>
           </button>
-          <button class="status-plain-btn status-hz-readout" id="status-hz-badge" title="GoldHEN 240Hz Telemetry (F4)">
-            <span id="status-fps-val">--</span> FPS &bull; <span id="status-hz-val">--Hz</span>
+        </div>
+
+        <div class="topbar-group-right">
+          <button class="ps4-top-subtle" id="status-hz-badge" title="GoldHEN 240Hz HUD (F4)">
+            <span id="status-fps-val">--</span> FPS
           </button>
-          <button class="status-icon-btn" id="btn-mute-toggle" title="Mute / Unmute (M)" aria-label="Toggle Audio">
-            <svg id="icon-audio-on" viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
-              <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+          <span class="hidden" id="status-hz-val">--Hz</span>
+          <span class="hidden" id="status-gamepad-chip"><span id="status-gamepad-text">Keyboard / Mouse</span></span>
+          <button class="ps4-top-icon subtle-icon" id="btn-mute-toggle" title="Mute / Unmute (M)" aria-label="Toggle Audio">
+            <svg id="icon-audio-on" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z" />
             </svg>
-            <svg id="icon-audio-off" class="hidden" viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
-              <path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/>
+            <svg id="icon-audio-off" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path d="M4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3z" />
             </svg>
           </button>
-          <button class="status-icon-btn" id="btn-quick-menu" title="Quick Menu (F1)" aria-label="Quick Menu">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
-              <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/>
+          <button class="ps4-top-icon subtle-icon" id="btn-quick-menu" title="Quick Menu (F1)" aria-label="Quick Menu">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" />
             </svg>
           </button>
-          <time class="status-clock" id="status-clock">12:00 PM</time>
+          <time class="status-clock" id="status-clock">23:59</time>
         </div>
       </header>
 
-      <!-- PS4 Vertical Camera Stage (pans smoothly between Function Area & Content Area) -->
-      <div class="orbis-stage" id="orbis-stage">
-        <!-- Top Function Area (Press Up / T / Triangle) -->
-        <nav class="function-area" id="function-area" aria-label="Function Area">
-          <div class="function-rail" id="function-rail" role="menubar"></div>
-        </nav>
+      <!-- Hidden-until-focused PS4 Top Function Area (Press ↑ or T) -->
+      <nav class="function-area" id="function-area" aria-label="Function Area">
+        <div class="function-rail" id="function-rail" role="menubar"></div>
+      </nav>
 
-        <!-- Main PS4 Content Area (Sharp Square Tiles aligned along top edge) -->
-        <section class="content-area" id="content-area" aria-label="Applications and Games">
-          <div class="content-viewport" id="content-viewport">
-            <div class="content-rail" id="content-rail" role="listbox" aria-label="Home tiles"></div>
-          </div>
+      <!-- Main PS4 Content Area (Tightly Packed Sharp Squares + Unified Start Frame + Title) -->
+      <section class="content-area" id="content-area" aria-label="Applications and Games">
+        <div class="content-viewport" id="content-viewport">
+          <div class="content-rail" id="content-rail" role="listbox" aria-label="Home tiles"></div>
+        </div>
 
-          <!-- Authentic PS4 Title & Subtitle floating to the right of the selected tile's Start bar -->
-          <div class="ps4-active-info" id="active-tile-meta">
-            <div class="ps4-start-anchor">
-              <button class="ps4-start-bar" id="btn-launch-active">
-                <span id="btn-launch-label">Start</span>
-              </button>
+        <!-- Game/App Title floating directly to the right of the focused tile's Start bar -->
+        <div class="ps4-title-row" id="active-tile-meta">
+          <h2 class="ps4-active-title" id="active-tile-title">Loading...</h2>
+          <span class="hidden" id="active-tile-desc"></span>
+        </div>
+
+        <!-- Authentic PS4 Lower Trophies / Overview Section right on the Home Screen -->
+        <div class="ps4-home-lower" id="ps4-home-lower">
+          <div class="lower-section-title">Trophies</div>
+          <div class="lower-divider"></div>
+          <div class="lower-trophy-grid">
+            <div class="lower-progress-col">
+              <div class="lower-progress-head">
+                <span>Progress</span>
+                <span id="home-trophy-pct">57%</span>
+              </div>
+              <div class="lower-progress-track">
+                <div class="lower-progress-fill" id="home-trophy-bar" style="width: 57%"></div>
+              </div>
+              <div class="lower-grade-counts" id="home-trophy-grades"></div>
             </div>
-            <div class="ps4-title-column">
-              <h2 class="ps4-active-title" id="active-tile-title">Loading...</h2>
-              <p class="ps4-active-desc" id="active-tile-desc"></p>
+            <div class="lower-recent-col">
+              <div class="lower-recent-label">Most Recent Trophy</div>
+              <div class="lower-recent-item" id="home-recent-trophy">
+                <div class="trophy-hex-badge">★</div>
+                <span class="trophy-cup-inline gold">🏆</span>
+                <span id="home-recent-trophy-name">Welcome to OpenOrbis</span>
+              </div>
             </div>
           </div>
-        </section>
-      </div>
+          <div class="lower-divider lower-divider-second"></div>
+          <div class="lower-top-earned">
+            <div class="lower-recent-label">Top Trophy Earned</div>
+            <div class="lower-recent-item">
+              <div class="trophy-hex-badge bronze">★</div>
+              <span class="trophy-cup-inline bronze">🏆</span>
+              <span id="home-top-trophy-name">240Hz Velocity</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
-      <!-- LiveArea / Overview Panel (Press Down on any Content Tile) -->
+      <!-- Expanded LiveArea / Overview Drawer (Press Down) -->
       <section class="livearea-drawer hidden" id="livearea-drawer" aria-label="Item Overview">
         <div class="livearea-inner" id="livearea-inner"></div>
       </section>
-
-      <!-- Minimal Floating PS4 Bottom-Right Button Legend -->
-      <footer class="control-bar" id="control-bar">
-        <div class="control-hints">
-          <span><span class="ps-sym ps-cross">×</span> Start</span>
-          <span><span class="ps-sym ps-down">↓</span> Overview</span>
-          <span><span class="ps-sym ps-triangle">△</span> Function Area (<kbd>T</kbd>)</span>
-          <span><kbd>OPTIONS</kbd> Options</span>
-          <span><kbd>F1</kbd> Quick Menu</span>
-          <span><kbd>F4</kbd> GoldHEN</span>
-          <span><kbd>F9</kbd> Share</span>
-        </div>
-      </footer>
     </main>
 
     <!-- Full-Bleed PS4 System Overlay (Settings, GoldHEN, Library, Store, etc.) -->
@@ -225,7 +259,7 @@
       <canvas id="perf-graph" width="240" height="44"></canvas>
     </div>
 
-    <!-- Authentic PS4 Top-Left Notification Toasts -->
+    <!-- Authentic PS4 Top-Left White Notification Toasts -->
     <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
     <script type="module" src="./src/main.js"></script>

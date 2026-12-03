@@ -38,7 +38,7 @@ class OpenOrbisApp {
     // 240Hz Spring Physics state for horizontal content rail
     this.railCurrentX = 0;
     this.railTargetX = 0;
-    this.tileStride = 172; // 158px sharp square tile + 14px gap
+    this.tileStride = 156; // 152px sharp square tile + 4px gap
 
     // DOM references
     this.elBoot = document.getElementById('boot-screen');
@@ -125,6 +125,9 @@ class OpenOrbisApp {
     });
 
     // Status bar buttons
+    document.getElementById('btn-top-store')?.addEventListener('click', () => this.overlays.openApp('ps-store'));
+    document.getElementById('btn-top-notifs')?.addEventListener('click', () => this.overlays.openApp('notifications'));
+    document.getElementById('btn-top-friends')?.addEventListener('click', () => this.overlays.openApp('friends'));
     document.getElementById('status-player-pill')?.addEventListener('click', () => {
       this.switchProfile((this.store.state.activeProfileIndex + 1) % 4);
     });
@@ -332,6 +335,7 @@ class OpenOrbisApp {
           <div class="tile-icon">${getIconSvg(tile.icon)}</div>
           <span class="tile-art-title">${tile.title}</span>
         </div>
+        <div class="tile-start-bar">Start</div>
       </button>
     `
       )
@@ -389,25 +393,55 @@ class OpenOrbisApp {
       el.classList.toggle('focused', this.focusRow === 'function' && idx === this.functionIndex);
     });
     this.elContentRail.querySelectorAll('.content-tile').forEach((el, idx) => {
-      el.classList.toggle('focused', this.focusRow === 'content' && idx === this.contentIndex);
+      const isFocused = this.focusRow === 'content' && idx === this.contentIndex;
+      el.classList.toggle('focused', isFocused);
       el.classList.toggle('active-tile', idx === this.contentIndex);
+      const startBar = el.querySelector('.tile-start-bar');
+      if (startBar) {
+        const tile = this.store.state.tiles[idx];
+        const isSuspendedThis = this.games.hasActiveGame() && this.games.activeGame.id === tile?.gameId;
+        startBar.textContent = isSuspendedThis ? 'Resume' : 'Start';
+      }
     });
 
     const tile = this.store.state.tiles[this.contentIndex];
     if (tile) {
       const titleEl = document.getElementById('active-tile-title');
       const descEl = document.getElementById('active-tile-desc');
-      const launchEl = document.getElementById('btn-launch-label');
       if (titleEl) titleEl.textContent = tile.title;
       if (descEl) descEl.textContent = tile.desc;
-      const isSuspendedThis = this.games.hasActiveGame() && this.games.activeGame.id === tile.gameId;
-      if (launchEl) launchEl.textContent = isSuspendedThis ? 'Resume' : 'Start';
+    }
+
+    this._renderHomeTrophies();
+  }
+
+  _renderHomeTrophies() {
+    const trophies = this.store.state.trophies;
+    const unlocked = trophies.filter((t) => t.unlocked);
+    const pct = Math.round((unlocked.length / Math.max(1, trophies.length)) * 100);
+    const pctEl = document.getElementById('home-trophy-pct');
+    const barEl = document.getElementById('home-trophy-bar');
+    const gradesEl = document.getElementById('home-trophy-grades');
+    const recentEl = document.getElementById('home-recent-trophy-name');
+
+    if (pctEl) pctEl.textContent = `${pct}%`;
+    if (barEl) barEl.style.width = `${pct}%`;
+    if (recentEl) recentEl.textContent = unlocked[unlocked.length - 1]?.title || 'Welcome to OpenOrbis';
+
+    if (gradesEl) {
+      const count = (g) => unlocked.filter((t) => t.grade === g).length;
+      gradesEl.innerHTML = `
+        <span class="grade-item"><span class="grade-icon" style="color:#cbd5e1">🏆</span> ${count('Platinum')}</span>
+        <span class="grade-item"><span class="grade-icon" style="color:#facc15">🏆</span> ${count('Gold')}</span>
+        <span class="grade-item"><span class="grade-icon" style="color:#e2e8f0">🏆</span> ${count('Silver')}</span>
+        <span class="grade-item"><span class="grade-icon" style="color:#d97706">🏆</span> ${count('Bronze')}</span>
+      `;
     }
   }
 
   _updateRailTarget(snap = false) {
     const vw = window.innerWidth;
-    const anchorX = Math.max(48, Math.min(220, vw * 0.14));
+    const anchorX = Math.max(160, Math.min(285, vw * 0.21));
     this.railTargetX = anchorX - this.contentIndex * this.tileStride;
     if (snap) {
       this.railCurrentX = this.railTargetX;
