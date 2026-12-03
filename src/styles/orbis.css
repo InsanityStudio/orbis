@@ -436,13 +436,25 @@ kbd {
   opacity: 1;
 }
 
+.ps4-top-hairline {
+  position: fixed;
+  top: 86px;
+  left: 44px;
+  right: 44px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28) 6%, rgba(255, 255, 255, 0.28) 94%, transparent);
+  z-index: 15;
+  pointer-events: none;
+  will-change: opacity;
+}
+
 /* =========================================================================
    MAIN PS4 CONTENT AREA — SLIDES DOWN & FADES WHEN FUNCTION AREA IS ACTIVE
    ========================================================================= */
 .content-area {
   position: relative;
   flex: 1;
-  padding-top: 152px;
+  padding-top: 118px;
   will-change: transform, opacity;
 }
 
@@ -573,7 +585,7 @@ kbd {
 /* Large Clean Game/App Title floating directly to the right of the Start bar */
 .ps4-title-row {
   position: absolute;
-  top: 384px; /* Vertically aligned with the 44px Start bar (152px pad + 232px tile) */
+  top: 350px; /* Vertically aligned with the 44px Start bar (118px pad + 232px tile) */
   left: calc(clamp(160px, 21vw, 285px) + 246px);
   right: 48px;
   pointer-events: none;

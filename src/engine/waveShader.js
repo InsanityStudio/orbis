@@ -1,6 +1,6 @@
-// 240Hz-optimized WebGL2 PS4 Orbis OS Wave Background Engine
-// Single fullscreen triangle draw call (~0.25ms GPU time), zero per-frame GC allocations,
-// automatic 2D Canvas fallback, and automatic pause when games are active.
+// 240Hz-optimized PS4 Orbis Flow Background Engine (WebGL2 + Canvas2D fallback)
+// Renders the authentic PS4 massive 3D folded translucent silk/glass veil sweeping diagonally
+// across periwinkle-cobalt blue (distinct from PS3 horizontal XMB sine ribbons).
 
 const VERT_SRC = `#version 300 es
 precision highp float;
@@ -25,8 +25,8 @@ out vec4 fragColor;
 
 uniform vec2 uRes;
 uniform float uTime;
-uniform float uFuncShift; // 0.0 = Home row, 1.0 = Function row (camera rises)
-uniform float uMode;      // 0 = Flow, 1 = Dual, 2 = Particle
+uniform float uFuncShift; // 0.0 = Home, 1.0 = Function Area
+uniform float uMode;      // 0 = PS4 Flow Veil, 1 = Dual Veil, 2 = Particle
 uniform vec3 uColorTop;
 uniform vec3 uColorMid;
 uniform vec3 uColorBot;
@@ -39,90 +39,97 @@ float hash21(vec2 p) {
   return fract(p.x * p.y);
 }
 
-// Smooth silk ribbon wave inspired by PS4 Orbis Flow
-float silkWave(vec2 uv, float t, float freq, float amp, float yOff, float thickness) {
-  float x = uv.x;
-  float y = yOff
-    + sin(x * freq + t * 0.65) * amp
-    + sin(x * (freq * 1.73) - t * 0.42 + 1.4) * (amp * 0.48)
-    + cos(x * (freq * 0.61) + t * 0.31) * (amp * 0.35);
-  float d = abs(uv.y - y);
-  return exp(-d * thickness);
+// Authentic PS4 Orbis Flow: sweeping diagonal folded glass/silk veil
+// Curves from bottom-left (x~0.32, y=0) up to top-center-right (x~0.58, y=1.0)
+// and wraps back softly over the upper-left like a 3D translucent ribbon sheet.
+vec4 ps4SilkVeil(vec2 uv, float t, float shift) {
+  vec2 p = uv;
+  p.y -= shift * 0.06;
+
+  // Primary diagonal spine curve (S-bend sweeping bottom-left -> top-center)
+  float spineX = 0.34
+    + p.y * 0.25
+    + sin(p.y * 3.1 - t * 0.28) * 0.065
+    + cos(p.y * 1.6 + t * 0.19) * 0.04;
+
+  // Secondary upper wrap curve arching from top-center back toward upper-left
+  float archY = 0.78
+    + (p.x - 0.35) * 0.38
+    + sin(p.x * 2.8 + t * 0.24) * 0.055
+    - pow(max(0.0, p.x - 0.52), 2.0) * 1.8;
+
+  // Distance to the sharp luminous diagonal fold crest
+  float dxSpine = p.x - spineX;
+  float foldRim = exp(-abs(dxSpine) * 26.0) * smoothstep(-0.05, 0.98, p.y);
+  float foldGlow = exp(-abs(dxSpine) * 6.5) * 0.42;
+
+  // Subtle shadowed trough right beside the fold (creates 3D translucent glass depth)
+  float foldShadow = exp(-pow((dxSpine - 0.045) * 10.0, 2.0)) * 0.18;
+
+  // Upper arching veil sheet spanning the upper-left quadrant (like IMG_9810.png)
+  float dyArch = p.y - archY;
+  float archRim = exp(-abs(dyArch) * 22.0) * smoothstep(0.62, 0.08, p.x);
+  float archBody = smoothstep(0.32, -0.02, dyArch) * smoothstep(-0.48, 0.02, dyArch) * smoothstep(0.64, 0.12, p.x);
+
+  // Lower-left sweeping counter-fold
+  float lowerCurve = 0.18 + p.x * 0.28 + sin(p.x * 3.2 - t * 0.22) * 0.045;
+  float lowerRim = exp(-abs(p.y - lowerCurve) * 20.0) * smoothstep(0.65, 0.05, p.x) * 0.65;
+
+  // Combine translucent body fill, luminous fresnel rim, and depth shadow
+  float bodyFill = clamp(archBody * 0.34 + foldGlow * 0.65, 0.0, 0.65);
+  float rimLight = clamp(foldRim * 0.92 + archRim * 0.68 + lowerRim * 0.55, 0.0, 1.0);
+  return vec4(bodyFill, rimLight, foldShadow, 1.0);
 }
 
 void main() {
   vec2 uv = vUv;
   float aspect = uRes.x / max(uRes.y, 1.0);
 
-  // Subtle camera vertical shift when switching between Content Row & Function Row
-  vec2 p = uv;
-  p.y -= uFuncShift * 0.14;
+  // Soft PS4 studio periwinkle-royal blue backdrop (brighter upper-left, deeper lower-right)
+  vec3 col = mix(uColorBot, uColorMid, smoothstep(0.0, 0.55, uv.y));
+  col = mix(col, uColorTop, smoothstep(0.35, 1.0, uv.y * 0.78 + (1.0 - uv.x) * 0.22));
 
-  // Base vertical gradient
-  vec3 col = mix(uColorBot, uColorMid, smoothstep(0.0, 0.58, p.y));
-  col = mix(col, uColorTop, smoothstep(0.45, 1.08, p.y));
-
-  // Subtle radial studio light in upper-center
-  vec2 lightPos = vec2(0.5 + sin(uTime * 0.12) * 0.08, 0.72 - uFuncShift * 0.08);
-  vec2 lp = (uv - lightPos) * vec2(aspect, 1.0);
-  float radial = exp(-dot(lp, lp) * 2.1);
-  col += uRibbonA * radial * 0.24;
+  // Gentle studio radial glow near upper-center
+  vec2 lp = (uv - vec2(0.46, 0.68)) * vec2(aspect, 1.0);
+  col += uRibbonA * exp(-dot(lp, lp) * 1.45) * 0.16;
 
   float t = uTime;
 
-  if (uMode < 0.5) {
-    // FLOW MODE: Iconic layered PS4 Orbis translucent silk waves
-    float w1 = silkWave(p, t * 0.90, 2.35, 0.11, 0.46, 11.0);
-    float w2 = silkWave(p, t * 1.12 + 2.1, 3.10, 0.085, 0.41, 15.0);
-    float w3 = silkWave(p, t * 0.72 + 4.3, 1.85, 0.135, 0.53, 8.5);
-    float w4 = silkWave(p, t * 1.35 + 1.2, 4.20, 0.055, 0.44, 24.0);
+  if (uMode < 1.5) {
+    vec4 v1 = ps4SilkVeil(uv, t, uFuncShift);
+    col = mix(col, col + uRibbonA * 0.28, v1.x);
+    col -= vec3(0.04, 0.06, 0.12) * v1.z;
+    col += mix(uRibbonB, vec3(0.84, 0.91, 1.0), 0.55) * v1.y * 0.44;
 
-    // Specular crest highlight along primary ribbon
-    float crest = smoothstep(0.52, 0.99, w2) * 0.45 + smoothstep(0.65, 1.0, w4) * 0.35;
-
-    col += uRibbonA * (w1 * 0.34 + w3 * 0.26);
-    col += uRibbonB * (w2 * 0.38 + w4 * 0.22);
-    col += vec3(0.85, 0.94, 1.0) * crest * 0.32;
-  } else if (uMode < 1.5) {
-    // DUAL MODE: Counter-flowing dual-tone silk waves
-    float w1 = silkWave(p, t * 1.05, 2.6, 0.13, 0.50, 9.5);
-    float w2 = silkWave(vec2(1.0 - p.x, p.y), t * 0.92 + 1.7, 2.9, 0.12, 0.46, 11.0);
-    float w3 = silkWave(p, t * 1.4 + 3.1, 3.8, 0.07, 0.48, 20.0);
-
-    col += uRibbonA * (w1 * 0.46 + w3 * 0.22);
-    col += uRibbonB * (w2 * 0.46);
-    col += vec3(1.0) * pow(w1 * w2, 1.4) * 0.42;
+    if (uMode > 0.5) {
+      // Dual mode: second subtle mirrored veil
+      vec4 v2 = ps4SilkVeil(vec2(1.0 - uv.x, uv.y), t * 0.85 + 2.4, uFuncShift);
+      col += uRibbonB * (v2.x * 0.18 + v2.y * 0.3);
+    }
   } else {
-    // PARTICLE MODE: Subtle deep wave + crisp drifting bokeh stars
-    float w1 = silkWave(p, t * 0.65, 2.0, 0.10, 0.48, 7.5);
-    col += uRibbonA * w1 * 0.24;
+    // Particle mode: soft veil + elevated dust motes
+    vec4 v1 = ps4SilkVeil(uv, t * 0.7, uFuncShift);
+    col += uRibbonA * v1.x * 0.16 + uRibbonB * v1.y * 0.22;
   }
 
-  // Drifting micro-particles (PS4 ambient motes) — ultra-fast grid cell hash
-  float particleDensity = uMode > 1.5 ? 2.2 : 1.0;
-  vec2 gridUv = vec2(uv.x * aspect, uv.y - uFuncShift * 0.1) * (10.0 * particleDensity);
-  gridUv.x -= t * 0.28;
-  gridUv.y += sin(gridUv.x * 0.35 + t * 0.2) * 0.4;
+  // Subtle slow-drifting PS4 bokeh motes
+  float density = uMode > 1.5 ? 2.0 : 0.85;
+  vec2 gridUv = vec2(uv.x * aspect, uv.y - uFuncShift * 0.08) * (9.0 * density);
+  gridUv.x -= t * 0.14;
+  gridUv.y += sin(gridUv.x * 0.3 + t * 0.15) * 0.35;
 
   vec2 gv = fract(gridUv) - 0.5;
   vec2 id = floor(gridUv);
   float rnd = hash21(id);
-
-  if (rnd > (uMode > 1.5 ? 0.55 : 0.78)) {
-    vec2 offset = vec2(hash21(id + 13.7) - 0.5, hash21(id + 29.1) - 0.5) * 0.58;
+  if (rnd > (uMode > 1.5 ? 0.56 : 0.82)) {
+    vec2 offset = vec2(hash21(id + 13.7) - 0.5, hash21(id + 29.1) - 0.5) * 0.55;
     float d = length(gv - offset);
-    float twinkle = 0.55 + 0.45 * sin(t * (1.5 + rnd * 3.0) + rnd * 19.0);
-    float radius = mix(0.035, 0.095, fract(rnd * 17.3));
-    float mote = smoothstep(radius, 0.0, d) * twinkle;
-    col += mix(uRibbonB, vec3(1.0), 0.65) * mote * (uMode > 1.5 ? 0.82 : 0.42);
+    float twinkle = 0.5 + 0.5 * sin(t * (1.2 + rnd * 2.2) + rnd * 19.0);
+    float mote = smoothstep(mix(0.03, 0.08, fract(rnd * 17.3)), 0.0, d) * twinkle;
+    col += vec3(0.85, 0.93, 1.0) * mote * (uMode > 1.5 ? 0.72 : 0.24);
   }
 
-  // Gentle vignette to frame UI elements cleanly
-  vec2 vig = uv - 0.5;
-  float v = 1.0 - dot(vig, vig) * 0.55;
-  col *= clamp(v, 0.62, 1.0);
-
-  // Subtle dither to eliminate 8-bit banding on high-contrast 240Hz monitors
+  // Subtle dither to keep 8-bit gradients silky smooth on 240Hz monitors
   float dither = (hash21(gl_FragCoord.xy + fract(uTime)) - 0.5) / 255.0;
   fragColor = vec4(clamp(col + dither, 0.0, 1.0), 1.0);
 }
@@ -134,14 +141,15 @@ export const BUILTIN_THEMES = [
     name: 'Flow (Classic PS4 Blue)',
     category: 'System',
     mode: 0,
-    tags: ['Dynamic', '240Hz WebGL2', 'Flow'],
+    tags: ['Dynamic', 'PS4 Orbis Flow', '240Hz'],
     focusColor: '#ffffff',
-    top: [0.024, 0.228, 0.65],
-    mid: [0.012, 0.175, 0.54],
-    bot: [0.004, 0.11, 0.39],
-    ribbonA: [0.04, 0.34, 0.92],
-    ribbonB: [0.16, 0.56, 1.0],
-    previewGradient: 'linear-gradient(135deg, #063aa6 0%, #032c8c 55%, #011f6b 100%)',
+    // Exact periwinkle-royal PS4 Flow palette from IMG_9810.png / IMG_9811.png
+    top: [0.30, 0.45, 0.82],
+    mid: [0.16, 0.30, 0.68],
+    bot: [0.09, 0.19, 0.52],
+    ribbonA: [0.34, 0.54, 0.96],
+    ribbonB: [0.62, 0.78, 1.0],
+    previewGradient: 'linear-gradient(145deg, #4d73d1 0%, #294db0 55%, #183285 100%)',
   },
   {
     id: 'flow-gold',
@@ -150,11 +158,11 @@ export const BUILTIN_THEMES = [
     mode: 0,
     tags: ['Dynamic', '240Hz WebGL2', 'GoldHEN'],
     focusColor: '#ffd166',
-    top: [0.16, 0.09, 0.02],
-    mid: [0.34, 0.19, 0.03],
-    bot: [0.08, 0.04, 0.01],
-    ribbonA: [0.88, 0.56, 0.10],
-    ribbonB: [1.0, 0.82, 0.34],
+    top: [0.28, 0.17, 0.05],
+    mid: [0.38, 0.22, 0.05],
+    bot: [0.12, 0.06, 0.02],
+    ribbonA: [0.88, 0.56, 0.12],
+    ribbonB: [1.0, 0.84, 0.38],
     previewGradient: 'linear-gradient(135deg, #1b0e03 0%, #7d480a 55%, #f4b942 100%)',
   },
   {
@@ -164,11 +172,11 @@ export const BUILTIN_THEMES = [
     mode: 0,
     tags: ['Dynamic', '240Hz WebGL2', 'Flow'],
     focusColor: '#ff6b7a',
-    top: [0.19, 0.02, 0.05],
-    mid: [0.42, 0.04, 0.11],
-    bot: [0.09, 0.01, 0.03],
-    ribbonA: [0.85, 0.14, 0.24],
-    ribbonB: [1.0, 0.42, 0.48],
+    top: [0.32, 0.06, 0.10],
+    mid: [0.46, 0.07, 0.14],
+    bot: [0.14, 0.02, 0.05],
+    ribbonA: [0.85, 0.18, 0.28],
+    ribbonB: [1.0, 0.48, 0.54],
     previewGradient: 'linear-gradient(135deg, #1d0308 0%, #7f0d22 55%, #e63946 100%)',
   },
   {
@@ -176,13 +184,13 @@ export const BUILTIN_THEMES = [
     name: 'Dual (Cyan / Sapphire)',
     category: 'System',
     mode: 1,
-    tags: ['Dynamic', 'Dual Wave', '240Hz'],
+    tags: ['Dynamic', 'Dual Veil', '240Hz'],
     focusColor: '#38efdb',
-    top: [0.01, 0.12, 0.22],
-    mid: [0.01, 0.25, 0.38],
-    bot: [0.005, 0.06, 0.14],
-    ribbonA: [0.05, 0.72, 0.76],
-    ribbonB: [0.15, 0.45, 0.98],
+    top: [0.06, 0.28, 0.48],
+    mid: [0.04, 0.24, 0.46],
+    bot: [0.02, 0.10, 0.24],
+    ribbonA: [0.12, 0.72, 0.82],
+    ribbonB: [0.42, 0.86, 1.0],
     previewGradient: 'linear-gradient(135deg, #021426 0%, #05526b 50%, #24c6dc 100%)',
   },
   {
@@ -192,11 +200,11 @@ export const BUILTIN_THEMES = [
     mode: 2,
     tags: ['Dynamic', 'Particles', 'OLED Friendly'],
     focusColor: '#7dd3fc',
-    top: [0.02, 0.035, 0.08],
-    mid: [0.03, 0.065, 0.14],
-    bot: [0.01, 0.015, 0.035],
-    ribbonA: [0.18, 0.42, 0.78],
-    ribbonB: [0.55, 0.85, 1.0],
+    top: [0.04, 0.07, 0.16],
+    mid: [0.03, 0.06, 0.14],
+    bot: [0.01, 0.02, 0.05],
+    ribbonA: [0.20, 0.44, 0.80],
+    ribbonB: [0.58, 0.86, 1.0],
     previewGradient: 'linear-gradient(135deg, #040712 0%, #0d1b38 60%, #2b548f 100%)',
   },
   {
@@ -206,11 +214,11 @@ export const BUILTIN_THEMES = [
     mode: 0,
     tags: ['Dynamic', '240Hz WebGL2', 'Flow'],
     focusColor: '#4ade80',
-    top: [0.01, 0.12, 0.08],
-    mid: [0.02, 0.28, 0.18],
-    bot: [0.005, 0.06, 0.04],
-    ribbonA: [0.08, 0.68, 0.38],
-    ribbonB: [0.34, 0.92, 0.62],
+    top: [0.04, 0.24, 0.16],
+    mid: [0.03, 0.30, 0.20],
+    bot: [0.01, 0.10, 0.07],
+    ribbonA: [0.12, 0.70, 0.42],
+    ribbonB: [0.42, 0.94, 0.66],
     previewGradient: 'linear-gradient(135deg, #02170e 0%, #0a5c36 55%, #2ec47b 100%)',
   },
 ];
@@ -227,7 +235,7 @@ export class WaveBackgroundEngine {
     this.funcShift = 0;
     this.targetFuncShift = 0;
     this.paused = false;
-    this.qualityScale = 1.0; // 1.0 = native (capped at 1.5 DPR for 240Hz), 0.75 = perf, 1.5 = ultra
+    this.qualityScale = 1.0;
     this.theme = BUILTIN_THEMES[0];
 
     this._init();
@@ -235,8 +243,6 @@ export class WaveBackgroundEngine {
   }
 
   _init() {
-    // Probe WebGL2 on a 1x1 offscreen canvas first so we never lock the main canvas
-    // into a WebGL context if we need to fall back to Canvas2D on a software GPU.
     let useWebGL2 = false;
     try {
       const probe = document.createElement('canvas');
@@ -302,7 +308,6 @@ export class WaveBackgroundEngine {
       }
     }
 
-    // Fallback to ultra-fast 2D Canvas PS4 Blue Wave (like OpenOrbis-OS legacy GPU fallback)
     this.gl = null;
     this.ctx2d = this.canvas.getContext('2d', { alpha: false });
     this.backend = 'Canvas2D';
@@ -340,7 +345,6 @@ export class WaveBackgroundEngine {
   }
 
   setQuality(mode) {
-    // 'performance' (0.65x), 'balanced' (1.0x), 'ultra' (1.5x)
     if (mode === 'performance') this.qualityScale = 0.65;
     else if (mode === 'ultra') this.qualityScale = 1.5;
     else this.qualityScale = 1.0;
@@ -374,8 +378,7 @@ export class WaveBackgroundEngine {
     if (this.paused) return;
 
     this.time += dt;
-    // Frame-rate independent exponential smoothing for Home <-> Function camera tilt
-    const alpha = 1 - Math.exp(-10.0 * dt);
+    const alpha = 1 - Math.exp(-8.5 * dt);
     this.funcShift += (this.targetFuncShift - this.funcShift) * alpha;
 
     if (this.gl) {
@@ -391,36 +394,87 @@ export class WaveBackgroundEngine {
     }
   }
 
+  // Authentic PS4 Orbis Flow folded translucent silk veil in fast Canvas2D
   _render2D() {
     const ctx = this.ctx2d;
     const w = this.canvas.width;
     const h = this.canvas.height;
     const t = this.time;
+    const sway = Math.sin(t * 0.26) * w * 0.025;
+    const swayY = Math.cos(t * 0.21) * h * 0.02 + this.funcShift * h * 0.05;
 
-    const grad = ctx.createLinearGradient(0, 0, w * 0.4, h);
-    grad.addColorStop(0, '#073ba8');
-    grad.addColorStop(0.55, '#032b8a');
-    grad.addColorStop(1, '#021e66');
-    ctx.fillStyle = grad;
+    // Soft periwinkle-royal PS4 blue backdrop (matching IMG_9810.png / IMG_9811.png)
+    const bg = ctx.createLinearGradient(0, 0, w * 0.75, h);
+    bg.addColorStop(0, '#4a72cf');
+    bg.addColorStop(0.48, '#284bb0');
+    bg.addColorStop(1, '#162f82');
+    ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Sweeping lower-right translucent PS4 Flow ribbon (matching reference screenshot)
     ctx.save();
-    for (let layer = 0; layer < 2; layer++) {
-      ctx.beginPath();
-      const baseY = h * (0.86 + layer * 0.06 - this.funcShift * 0.1);
-      ctx.moveTo(w * 0.28, h);
-      for (let x = w * 0.28; x <= w; x += Math.max(24, w / 36)) {
-        const nx = (x - w * 0.28) / (w * 0.72);
-        const curve = Math.sin(nx * 2.5 + t * (0.55 + layer * 0.18)) * (h * 0.085);
-        const y = baseY - nx * (h * 0.16) + curve;
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      ctx.fillStyle = layer === 0 ? 'rgba(22, 118, 255, 0.24)' : 'rgba(86, 178, 255, 0.16)';
-      ctx.fill();
-    }
+    // 1. Huge translucent silk sheet arching from upper-left across top-center down to bottom-left
+    const sheetGrad = ctx.createLinearGradient(w * 0.05, h * 0.08, w * 0.62, h * 0.82);
+    sheetGrad.addColorStop(0, 'rgba(135, 175, 255, 0.24)');
+    sheetGrad.addColorStop(0.55, 'rgba(72, 118, 232, 0.18)');
+    sheetGrad.addColorStop(1, 'rgba(20, 44, 130, 0.02)');
+
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.16 + swayY);
+    ctx.bezierCurveTo(
+      w * 0.28 + sway,
+      h * 0.14 + swayY,
+      w * 0.56 + sway,
+      -h * 0.06,
+      w * 0.60 + sway * 0.8,
+      h * 0.12 + swayY
+    );
+    ctx.bezierCurveTo(
+      w * 0.64 + sway,
+      h * 0.36,
+      w * 0.44 - sway * 0.6,
+      h * 0.76,
+      w * 0.34,
+      h
+    );
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fillStyle = sheetGrad;
+    ctx.fill();
+
+    // 2. Crisp luminous fresnel fold spine sweeping diagonally bottom-left -> top-center
+    const spineGrad = ctx.createLinearGradient(w * 0.34, h, w * 0.60, 0);
+    spineGrad.addColorStop(0, 'rgba(165, 205, 255, 0.12)');
+    spineGrad.addColorStop(0.5, 'rgba(190, 220, 255, 0.44)');
+    spineGrad.addColorStop(1, 'rgba(155, 195, 255, 0.18)');
+
+    ctx.beginPath();
+    ctx.moveTo(w * 0.35 - sway * 0.4, h);
+    ctx.bezierCurveTo(
+      w * 0.46 - sway * 0.5,
+      h * 0.68,
+      w * 0.58 + sway * 0.6,
+      h * 0.32,
+      w * 0.56 + sway * 0.8,
+      -h * 0.02
+    );
+    ctx.strokeStyle = spineGrad;
+    ctx.lineWidth = Math.max(3, w * 0.005);
+    ctx.stroke();
+
+    // 3. Secondary soft folded crest curving along upper-left edge
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.16 + swayY);
+    ctx.bezierCurveTo(
+      w * 0.26 + sway,
+      h * 0.15 + swayY,
+      w * 0.48 + sway,
+      h * 0.01,
+      w * 0.58 + sway * 0.8,
+      h * 0.04 + swayY
+    );
+    ctx.strokeStyle = 'rgba(195, 224, 255, 0.28)';
+    ctx.lineWidth = Math.max(2, w * 0.003);
+    ctx.stroke();
     ctx.restore();
   }
 }

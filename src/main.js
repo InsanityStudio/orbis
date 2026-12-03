@@ -377,24 +377,30 @@ class OpenOrbisApp {
     if (!this.funcEls.length) return;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const m = this.funcMorph; // 0 = Home top bar (IMG_9791), 1 = Function Area row (IMG_9810)
+    const m = this.funcMorph; // 0 = Home top bar, 1 = Function Area row (IMG_9810.png)
 
-    // Exact Home anchor X positions matching IMG_9791.jpeg / IMG_9811.png
+    // Fade out the top hairline divider immediately at transition start (ScreenRecording -> IMG_9811)
+    const hairline = document.getElementById('ps4-top-hairline');
+    if (hairline) {
+      hairline.style.opacity = Math.max(0, 1 - m * 3.2).toFixed(3);
+    }
+
+    // Exact Home anchor X positions matching ScreenRecording / IMG_9811.png
     const homeAnchorsX = [
       vw * 0.08, // 0: PS Store
       vw * 0.145, // 1: Notifications
-      vw * 0.39, // 2: Friends (Messages & Party tuck here)
-      vw * 0.52, // 3: Profile (+ username)
-      vw * 0.69, // 4: Trophies (Settings, GoldHEN, Power tuck here)
+      vw * 0.40, // 2: Friends (Messages & Party tuck here)
+      vw * 0.51, // 3: Profile (+ username)
+      vw * 0.72, // 4: Trophies (Settings, GoldHEN, Power tuck here)
     ];
-    const homeY = 74;
+    const homeY = 48;
 
-    // Exact Function Area centered row matching IMG_9810.png (~66% down the screen)
+    // Exact Function Area centered row matching IMG_9810.png (~69% down the screen)
     const count = FUNCTION_ITEMS.length;
     const funcStartX = vw * 0.11;
     const funcEndX = vw * 0.89;
     const funcStep = (funcEndX - funcStartX) / Math.max(1, count - 1);
-    const funcY = Math.max(240, vh * 0.64);
+    const funcY = Math.max(250, vh * 0.69);
 
     for (let i = 0; i < this.funcEls.length; i++) {
       const el = this.funcEls[i];
@@ -406,28 +412,36 @@ class OpenOrbisApp {
       const y = homeY + (funcY - homeY) * m;
 
       // Focused icon scales up brightly when in Function Area (like Settings in IMG_9810.png)
-      const isFocusedFunc = i === this.functionIndex && m > 0.35;
-      const scale = isFocusedFunc ? 1 + 0.36 * m : 1 + 0.06 * m;
+      const isFocusedFunc = i === this.functionIndex && m > 0.25;
+      const scale = isFocusedFunc ? 1 + 0.38 * m : 1 + 0.05 * m;
 
-      // Icons tucked behind Friends/Trophies fade in cleanly as they spread out!
-      const opacity = item.homeVisible ? 0.86 + 0.14 * m : Math.max(0, Math.min(1, (m - 0.08) / 0.72));
+      // Hidden icons emerge & fan out smoothly from behind Friends/Trophies (like IMG_9811.png)
+      const opacity = item.homeVisible ? 0.86 + 0.14 * m : Math.max(0, Math.min(1, (m - 0.06) / 0.68));
 
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate3d(-50%, -50%, 0) scale3d(${scale.toFixed(3)}, ${scale.toFixed(3)}, 1)`;
       el.style.opacity = opacity.toFixed(3);
       el.style.pointerEvents = opacity > 0.25 ? 'auto' : 'none';
 
-      // Fade out Profile username & Trophy star/count as icons glide down into Function Area
+      // Fade out Profile username & Trophy star/count during glide
       const extra = el.querySelector('[data-home-extra]');
       if (extra) {
-        const extraOp = Math.max(0, 1 - m * 2.2);
+        const extraOp = Math.max(0, 1 - m * 2.4);
         extra.style.opacity = extraOp.toFixed(3);
         extra.style.display = extraOp <= 0.02 ? 'none' : 'inline-flex';
       }
+
+      // Focused label fades in cleanly mid-flight (just like "Settings" in IMG_9811.png)
+      const lbl = el.querySelector('.func-label');
+      if (lbl) {
+        const lblOp = isFocusedFunc ? Math.max(0, Math.min(1, (m - 0.35) / 0.5)) : 0;
+        lbl.style.opacity = lblOp.toFixed(3);
+      }
     }
 
-    // Main Content Area slides down to the bottom edge and fades (IMG_9811 -> IMG_9810)
-    const contentShiftY = m * Math.max(260, vh * 0.56);
-    const contentOpacity = 1 - m * 0.55;
+    // Main Content Area slides down to peek along the bottom edge (y ~ 84vh) and fades (IMG_9810.png)
+    const targetShiftY = Math.max(240, vh * 0.84 - 118);
+    const contentShiftY = m * targetShiftY;
+    const contentOpacity = 1 - m * 0.52;
     this.elContentArea.style.transform = `translate3d(0, ${contentShiftY.toFixed(1)}px, 0)`;
     this.elContentArea.style.opacity = contentOpacity.toFixed(3);
   }
@@ -478,7 +492,13 @@ class OpenOrbisApp {
     this.focusRow = row;
 
     const isFunc = row === 'function';
-    this.targetFuncMorph = isFunc ? 1 : 0;
+    const nextTarget = isFunc ? 1 : 0;
+    if (nextTarget !== this.targetFuncMorph) {
+      this.funcAnimFrom = this.funcMorph;
+      this.funcAnimTo = nextTarget;
+      this.funcAnimStart = performance.now();
+      this.targetFuncMorph = nextTarget;
+    }
     this.elFuncArea.classList.toggle('focused-row', isFunc);
     this.elContentArea.classList.toggle('dimmed-row', isFunc);
     this.wave.setFunctionAreaActive(isFunc);
@@ -1022,13 +1042,13 @@ class OpenOrbisApp {
           this.elContentRail.style.transform = `translate3d(${this.railCurrentX.toFixed(2)}px, 0, 0)`;
         }
 
-        const mDiff = this.targetFuncMorph - this.funcMorph;
-        if (Math.abs(mDiff) > 0.0005) {
-          const mAlpha = 1 - Math.exp(-13.5 * dt);
-          this.funcMorph += mDiff * mAlpha;
-          this._applyFuncMorph();
-        } else if (mDiff !== 0) {
-          this.funcMorph = this.targetFuncMorph;
+        if (this.funcMorph !== this.targetFuncMorph) {
+          const durationMs = 380;
+          const raw = Math.min(1, Math.max(0, (now - (this.funcAnimStart || 0)) / durationMs));
+          // Authentic PS4 ease-out-quartic curve: snappy launch, velvety 240Hz settle
+          const eased = 1 - Math.pow(1 - raw, 4);
+          this.funcMorph = (this.funcAnimFrom ?? 0) + ((this.funcAnimTo ?? this.targetFuncMorph) - (this.funcAnimFrom ?? 0)) * eased;
+          if (raw >= 1) this.funcMorph = this.targetFuncMorph;
           this._applyFuncMorph();
         }
       }
