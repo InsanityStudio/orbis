@@ -31,7 +31,7 @@ class OpenOrbisApp {
     // Shell state
     this.phase = 'boot'; // 'boot' | 'login' | 'home' | 'game' | 'rest'
     this.focusRow = 'content'; // 'function' | 'content' | 'livearea'
-    this.functionIndex = 7; // Default highlight on Settings (like IMG_9810.png)
+    this.functionIndex = 0; // Default highlight on PlayStation®Store (matches PS4 video)
     this.contentIndex = 2; // Start focused on Wave Runner 240
     this.loginIndex = this.store.state.activeProfileIndex;
 
@@ -145,13 +145,20 @@ class OpenOrbisApp {
     document.getElementById('btn-quick-menu')?.addEventListener('click', () => this.overlays.openQuickMenu());
     document.getElementById('status-suspended-chip')?.addEventListener('click', () => this.resumeSuspendedGame());
 
-    // Active tile CTA buttons
+    // Active tile CTA & Home LiveArea cards
     document.getElementById('btn-launch-active')?.addEventListener('click', () => {
       const tile = this.store.state.tiles[this.contentIndex];
       if (tile) this.activateTile(tile);
     });
     document.getElementById('btn-details-active')?.addEventListener('click', () => this.toggleLiveArea(true));
     document.getElementById('btn-options-active')?.addEventListener('click', () => {
+      const tile = this.store.state.tiles[this.contentIndex];
+      if (tile) this.overlays.openOptionsMenu(tile);
+    });
+    document.getElementById('la-card-primary')?.addEventListener('click', () => this.toggleLiveArea(true));
+    document.getElementById('la-card-trophies')?.addEventListener('click', () => this.overlays.openApp('trophies'));
+    document.getElementById('la-card-recent')?.addEventListener('click', () => this.overlays.openApp('trophies'));
+    document.getElementById('la-card-manual')?.addEventListener('click', () => {
       const tile = this.store.state.tiles[this.contentIndex];
       if (tile) this.overlays.openOptionsMenu(tile);
     });
@@ -438,10 +445,19 @@ class OpenOrbisApp {
       }
     }
 
-    // Main Content Area slides down to peek along the bottom edge (y ~ 84vh) and fades (IMG_9810.png)
-    const targetShiftY = Math.max(240, vh * 0.84 - 118);
+    // Contextual Function Description Banner fades & glides smoothly in upper dark half
+    const ctxBanner = document.getElementById('func-context-banner');
+    if (ctxBanner) {
+      const bannerOp = Math.max(0, Math.min(1, (m - 0.18) / 0.65));
+      const bannerY = (1 - bannerOp) * -14;
+      ctxBanner.style.opacity = bannerOp.toFixed(3);
+      ctxBanner.style.transform = `translate3d(-50%, ${bannerY.toFixed(1)}px, 0)`;
+    }
+
+    // Main Content Area slides down to peek along the bottom edge (y ~ 86vh) and dims to ~24% (matches video)
+    const targetShiftY = Math.max(250, vh * 0.86 - 118);
     const contentShiftY = m * targetShiftY;
-    const contentOpacity = 1 - m * 0.52;
+    const contentOpacity = 1 - m * 0.76;
     this.elContentArea.style.transform = `translate3d(0, ${contentShiftY.toFixed(1)}px, 0)`;
     this.elContentArea.style.opacity = contentOpacity.toFixed(3);
   }
@@ -539,6 +555,52 @@ class OpenOrbisApp {
       const descEl = document.getElementById('active-tile-desc');
       if (titleEl) titleEl.textContent = tile.title;
       if (descEl) descEl.textContent = tile.desc;
+
+      const cardTitle = document.getElementById('la-card-primary-title');
+      const cardTag = document.getElementById('la-card-primary-tag');
+      const cardDesc = document.getElementById('la-card-primary-desc');
+      const footerMeta = document.getElementById('home-overview-meta');
+      if (cardTitle) cardTitle.textContent = tile.type === 'game' ? 'Game Overview' : 'Application Info';
+      if (cardTag) cardTag.textContent = tile.badge || 'SYSTEM';
+      if (cardDesc) cardDesc.textContent = tile.desc;
+      if (footerMeta) {
+        const kind = tile.type === 'game' ? 'Full Game' : 'System App';
+        const runtime = tile.type === 'game' ? 'shadPS4 Web Runtime (240Hz)' : 'OpenOrbis-OS Native';
+        footerMeta.textContent = `${kind}  |  ${runtime}  |  ${tile.sizeMB || 24} MB`;
+      }
+    }
+
+    // Update Function Area contextual banner for the currently selected function icon
+    const activeFunc = FUNCTION_ITEMS[this.functionIndex];
+    if (activeFunc) {
+      const ctxIcon = document.getElementById('func-context-icon');
+      const ctxText = document.getElementById('func-context-text');
+      if (ctxIcon) ctxIcon.innerHTML = getIconSvg(activeFunc.icon);
+      if (ctxText) ctxText.textContent = activeFunc.desc || activeFunc.label;
+    }
+
+    // Update PS4 bottom button hints contextually
+    const hintsLeft = document.getElementById('ps4-hints-left');
+    const hintsRight = document.getElementById('ps4-hints-right');
+    if (hintsLeft && hintsRight) {
+      if (this.focusRow === 'function') {
+        hintsLeft.innerHTML = `
+          <span class="hint-item"><span class="ps-sym ps-cross">×</span> Enter</span>
+          <span class="hint-item"><span class="ps-sym ps-circle">○</span> Back</span>
+        `;
+        hintsRight.innerHTML = `
+          <span class="hint-item"><kbd>←</kbd> <kbd>→</kbd> Select Function</span>
+        `;
+      } else {
+        hintsLeft.innerHTML = `
+          <span class="hint-item"><span class="ps-sym ps-cross">×</span> Start</span>
+          <span class="hint-item"><kbd>↑</kbd> Function Area</span>
+          <span class="hint-item"><kbd>↓</kbd> Overview</span>
+        `;
+        hintsRight.innerHTML = `
+          <span class="hint-item"><kbd>OPTIONS</kbd> Options</span>
+        `;
+      }
     }
 
     this._renderHomeTrophies();

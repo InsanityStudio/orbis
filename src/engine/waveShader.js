@@ -85,21 +85,26 @@ void main() {
   vec2 uv = vUv;
   float aspect = uRes.x / max(uRes.y, 1.0);
 
-  // Soft PS4 studio periwinkle-royal blue backdrop (brighter upper-left, deeper lower-right)
-  vec3 col = mix(uColorBot, uColorMid, smoothstep(0.0, 0.55, uv.y));
-  col = mix(col, uColorTop, smoothstep(0.35, 1.0, uv.y * 0.78 + (1.0 - uv.x) * 0.22));
+  // Deep midnight-navy to vibrant royal cobalt PS4 Flow backdrop (matched to PS4 Dynamic Menu video)
+  vec3 col = mix(uColorBot, uColorMid, smoothstep(0.0, 0.52, uv.y));
+  col = mix(col, uColorTop, smoothstep(0.45, 1.0, uv.y * 0.85 + uv.x * 0.15));
 
-  // Gentle studio radial glow near upper-center
-  vec2 lp = (uv - vec2(0.46, 0.68)) * vec2(aspect, 1.0);
-  col += uRibbonA * exp(-dot(lp, lp) * 1.45) * 0.16;
+  // Luminous royal-cobalt studio glow sweeping across the lower-center & left diagonal
+  vec2 lp = (uv - vec2(0.38, 0.42)) * vec2(aspect * 0.85, 1.15);
+  col += uRibbonA * exp(-dot(lp, lp) * 1.35) * 0.28;
 
   float t = uTime;
 
   if (uMode < 1.5) {
     vec4 v1 = ps4SilkVeil(uv, t, uFuncShift);
-    col = mix(col, col + uRibbonA * 0.28, v1.x);
-    col -= vec3(0.04, 0.06, 0.12) * v1.z;
-    col += mix(uRibbonB, vec3(0.84, 0.91, 1.0), 0.55) * v1.y * 0.44;
+    col = mix(col, col + uRibbonA * 0.34, v1.x);
+    col -= vec3(0.03, 0.05, 0.12) * v1.z;
+    col += mix(uRibbonB, vec3(0.72, 0.88, 1.0), 0.5) * v1.y * 0.48;
+
+    // Secondary soft sweeping lower ribbon wave for authentic PS4 Flow depth
+    float wave2 = 0.24 + uv.x * 0.18 + sin(uv.x * 3.4 - t * 0.24) * 0.055;
+    float w2Rim = exp(-abs(uv.y - wave2) * 18.0) * 0.32;
+    col += uRibbonB * w2Rim;
 
     if (uMode > 0.5) {
       // Dual mode: second subtle mirrored veil
@@ -109,11 +114,15 @@ void main() {
   } else {
     // Particle mode: soft veil + elevated dust motes
     vec4 v1 = ps4SilkVeil(uv, t * 0.7, uFuncShift);
-    col += uRibbonA * v1.x * 0.16 + uRibbonB * v1.y * 0.22;
+    col += uRibbonA * v1.x * 0.18 + uRibbonB * v1.y * 0.24;
   }
 
+  // Authentic PS4 Function Area upper-half midnight vignette (matches dark top half in PS4 video)
+  float funcShade = smoothstep(0.32, 0.78, uv.y) * uFuncShift;
+  col = mix(col, col * vec3(0.18, 0.24, 0.38), funcShade * 0.82);
+
   // Subtle slow-drifting PS4 bokeh motes
-  float density = uMode > 1.5 ? 2.0 : 0.85;
+  float density = uMode > 1.5 ? 2.0 : 0.9;
   vec2 gridUv = vec2(uv.x * aspect, uv.y - uFuncShift * 0.08) * (9.0 * density);
   gridUv.x -= t * 0.14;
   gridUv.y += sin(gridUv.x * 0.3 + t * 0.15) * 0.35;
@@ -121,12 +130,12 @@ void main() {
   vec2 gv = fract(gridUv) - 0.5;
   vec2 id = floor(gridUv);
   float rnd = hash21(id);
-  if (rnd > (uMode > 1.5 ? 0.56 : 0.82)) {
+  if (rnd > (uMode > 1.5 ? 0.56 : 0.80)) {
     vec2 offset = vec2(hash21(id + 13.7) - 0.5, hash21(id + 29.1) - 0.5) * 0.55;
     float d = length(gv - offset);
     float twinkle = 0.5 + 0.5 * sin(t * (1.2 + rnd * 2.2) + rnd * 19.0);
     float mote = smoothstep(mix(0.03, 0.08, fract(rnd * 17.3)), 0.0, d) * twinkle;
-    col += vec3(0.85, 0.93, 1.0) * mote * (uMode > 1.5 ? 0.72 : 0.24);
+    col += vec3(0.75, 0.90, 1.0) * mote * (uMode > 1.5 ? 0.72 : 0.26);
   }
 
   // Subtle dither to keep 8-bit gradients silky smooth on 240Hz monitors
@@ -142,14 +151,14 @@ export const BUILTIN_THEMES = [
     category: 'System',
     mode: 0,
     tags: ['Dynamic', 'PS4 Orbis Flow', '240Hz'],
-    focusColor: '#ffffff',
-    // Exact periwinkle-royal PS4 Flow palette from IMG_9810.png / IMG_9811.png
-    top: [0.30, 0.45, 0.82],
-    mid: [0.16, 0.30, 0.68],
-    bot: [0.09, 0.19, 0.52],
-    ribbonA: [0.34, 0.54, 0.96],
-    ribbonB: [0.62, 0.78, 1.0],
-    previewGradient: 'linear-gradient(145deg, #4d73d1 0%, #294db0 55%, #183285 100%)',
+    focusColor: '#7ce8ff',
+    // Deep midnight-navy to vibrant royal cobalt PS4 Flow palette from reference video
+    top: [0.02, 0.09, 0.26],
+    mid: [0.05, 0.24, 0.64],
+    bot: [0.03, 0.15, 0.48],
+    ribbonA: [0.09, 0.42, 0.88],
+    ribbonB: [0.36, 0.72, 1.0],
+    previewGradient: 'linear-gradient(155deg, #051336 0%, #0b3b96 52%, #1666dc 100%)',
   },
   {
     id: 'flow-gold',
@@ -403,20 +412,20 @@ export class WaveBackgroundEngine {
     const sway = Math.sin(t * 0.26) * w * 0.025;
     const swayY = Math.cos(t * 0.21) * h * 0.02 + this.funcShift * h * 0.05;
 
-    // Soft periwinkle-royal PS4 blue backdrop (matching IMG_9810.png / IMG_9811.png)
-    const bg = ctx.createLinearGradient(0, 0, w * 0.75, h);
-    bg.addColorStop(0, '#4a72cf');
-    bg.addColorStop(0.48, '#284bb0');
-    bg.addColorStop(1, '#162f82');
+    // Deep midnight-navy to vibrant royal cobalt PS4 Flow backdrop (matched to reference video)
+    const bg = ctx.createLinearGradient(0, 0, w * 0.45, h);
+    bg.addColorStop(0, '#041233');
+    bg.addColorStop(0.46, '#0a3696');
+    bg.addColorStop(1, '#0d44ba');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
     ctx.save();
     // 1. Huge translucent silk sheet arching from upper-left across top-center down to bottom-left
-    const sheetGrad = ctx.createLinearGradient(w * 0.05, h * 0.08, w * 0.62, h * 0.82);
-    sheetGrad.addColorStop(0, 'rgba(135, 175, 255, 0.24)');
-    sheetGrad.addColorStop(0.55, 'rgba(72, 118, 232, 0.18)');
-    sheetGrad.addColorStop(1, 'rgba(20, 44, 130, 0.02)');
+    const sheetGrad = ctx.createLinearGradient(w * 0.05, h * 0.08, w * 0.65, h * 0.88);
+    sheetGrad.addColorStop(0, 'rgba(56, 146, 255, 0.24)');
+    sheetGrad.addColorStop(0.55, 'rgba(20, 92, 224, 0.22)');
+    sheetGrad.addColorStop(1, 'rgba(6, 28, 92, 0.04)');
 
     ctx.beginPath();
     ctx.moveTo(0, h * 0.16 + swayY);
@@ -441,11 +450,11 @@ export class WaveBackgroundEngine {
     ctx.fillStyle = sheetGrad;
     ctx.fill();
 
-    // 2. Crisp luminous fresnel fold spine sweeping diagonally bottom-left -> top-center
+    // 2. Crisp luminous cyan-blue fresnel fold spine sweeping diagonally bottom-left -> top-center
     const spineGrad = ctx.createLinearGradient(w * 0.34, h, w * 0.60, 0);
-    spineGrad.addColorStop(0, 'rgba(165, 205, 255, 0.12)');
-    spineGrad.addColorStop(0.5, 'rgba(190, 220, 255, 0.44)');
-    spineGrad.addColorStop(1, 'rgba(155, 195, 255, 0.18)');
+    spineGrad.addColorStop(0, 'rgba(92, 178, 255, 0.14)');
+    spineGrad.addColorStop(0.5, 'rgba(130, 206, 255, 0.46)');
+    spineGrad.addColorStop(1, 'rgba(80, 160, 255, 0.18)');
 
     ctx.beginPath();
     ctx.moveTo(w * 0.35 - sway * 0.4, h);
@@ -472,9 +481,19 @@ export class WaveBackgroundEngine {
       w * 0.58 + sway * 0.8,
       h * 0.04 + swayY
     );
-    ctx.strokeStyle = 'rgba(195, 224, 255, 0.28)';
+    ctx.strokeStyle = 'rgba(128, 204, 255, 0.28)';
     ctx.lineWidth = Math.max(2, w * 0.003);
     ctx.stroke();
+
+    // 4. Function Area upper-half midnight vignette (matches PS4 video)
+    if (this.funcShift > 0.01) {
+      const fGrad = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+      fGrad.addColorStop(0, `rgba(2, 10, 30, ${(0.82 * this.funcShift).toFixed(3)})`);
+      fGrad.addColorStop(0.65, `rgba(4, 18, 52, ${(0.45 * this.funcShift).toFixed(3)})`);
+      fGrad.addColorStop(1, 'rgba(4, 18, 52, 0)');
+      ctx.fillStyle = fGrad;
+      ctx.fillRect(0, 0, w, h * 0.65);
+    }
     ctx.restore();
   }
 }

@@ -3,15 +3,18 @@
  */
 
 :root {
-  --focus-accent: #ffffff;
-  --ps-blue: #043399;
-  --ps-start-blue: #1864d0;
-  --ps-overlay-bg: #032673;
-  --ps-qm-bg: rgba(14, 18, 28, 0.96);
-  --border-hairline: rgba(255, 255, 255, 0.22);
+  --focus-accent: #7ce8ff;
+  --ps-navy: #051336;
+  --ps-blue: #0a3ca8;
+  --ps-blue-bright: #166ce0;
+  --ps-start-blue: #0f52c4;
+  --ps-overlay-bg: #04153c;
+  --ps-qm-bg: rgba(8, 14, 28, 0.96);
+  --border-hairline: rgba(255, 255, 255, 0.24);
   --text-primary: #ffffff;
-  --text-secondary: rgba(255, 255, 255, 0.78);
-  --text-muted: rgba(255, 255, 255, 0.56);
+  --text-secondary: #b8cbe0;
+  --text-muted: #94a8c4;
+  --focus-glow: 0 0 18px rgba(110, 231, 255, 0.72), 0 0 4px rgba(153, 246, 255, 0.95);
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -29,7 +32,7 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #032b8a;
+  background: #051336;
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-weight: 300;
@@ -92,10 +95,16 @@ kbd {
   position: fixed;
   inset: 0;
   z-index: 2;
-  background: linear-gradient(180deg, rgba(0, 16, 52, 0.45) 0%, rgba(0, 16, 52, 0.12) 60%, transparent 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(2, 10, 28, 0.88) 0%,
+    rgba(3, 16, 44, 0.72) 38%,
+    rgba(6, 26, 74, 0.16) 62%,
+    rgba(2, 8, 22, 0.42) 100%
+  );
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity;
 }
 
@@ -326,6 +335,47 @@ kbd {
   pointer-events: none;
 }
 
+/* Contextual Function Description Banner (centered in upper dark half, matched to video) */
+.func-context-banner {
+  position: fixed;
+  top: 25vh;
+  left: 50%;
+  transform: translate3d(-50%, -10px, 0);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: min(720px, 84vw);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 21;
+  will-change: opacity, transform;
+}
+
+.func-context-icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #cfe4ff;
+  filter: drop-shadow(0 0 8px rgba(110, 220, 255, 0.45));
+}
+
+.func-context-icon svg {
+  width: 32px;
+  height: 32px;
+}
+
+.func-context-text {
+  font-size: clamp(16px, 1.45vw, 20px);
+  font-weight: 300;
+  line-height: 1.45;
+  color: rgba(235, 244, 255, 0.92);
+  text-shadow: 0 2px 10px rgba(0, 8, 26, 0.65);
+  transition: opacity 0.16s ease;
+}
+
 .function-rail {
   position: relative;
   width: 100%;
@@ -350,27 +400,33 @@ kbd {
 
 .func-icon-wrap {
   position: relative;
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.84);
-  transition: filter 0.14s ease, color 0.14s ease;
+  color: rgba(212, 229, 252, 0.86);
+  transition: filter 0.18s ease, color 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .func-icon-wrap svg {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
+}
+
+.func-item[data-id='ps-store'] .func-icon-wrap svg {
+  width: 38px;
+  height: 38px;
 }
 
 .func-badge {
   position: absolute;
-  top: -6px;
-  right: -10px;
+  top: -4px;
+  right: -8px;
   font-size: 11px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(235, 245, 255, 0.95);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
 }
 
 .func-home-extra {
@@ -380,15 +436,15 @@ kbd {
   white-space: nowrap;
   font-size: 15px;
   font-weight: 300;
-  color: rgba(255, 255, 255, 0.92);
+  color: rgba(255, 255, 255, 0.94);
   will-change: opacity;
 }
 
 .func-profile-avatar {
   width: 34px;
   height: 34px;
-  border-radius: 2px;
-  background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+  border-radius: 3px;
+  background: linear-gradient(145deg, #0ea5e9, #1d4ed8);
   border: 1px solid rgba(255, 255, 255, 0.45);
   display: flex;
   align-items: center;
@@ -404,7 +460,7 @@ kbd {
   height: 8px;
   border-radius: 50%;
   background: #38bdf8;
-  box-shadow: 0 0 6px rgba(56, 189, 248, 0.85);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.95);
 }
 
 .trophy-star {
@@ -412,24 +468,35 @@ kbd {
   font-size: 13px;
 }
 
-/* Label shown ONLY underneath the focused icon in Function Area (like "Settings" in IMG_9810) */
+/* Label shown ONLY underneath the focused icon in Function Area (like "PlayStation®Store" in video) */
 .func-label {
   position: absolute;
-  top: 48px;
+  top: 52px;
   left: 50%;
   transform: translate3d(-50%, 0, 0);
-  font-size: 14px;
-  font-weight: 300;
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
   color: #ffffff;
+  text-shadow: 0 2px 10px rgba(0, 12, 42, 0.8);
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.14s ease;
+  transition: opacity 0.16s ease;
+}
+
+@keyframes ps4IconHalo {
+  0%, 100% {
+    filter: drop-shadow(0 0 14px rgba(110, 231, 255, 0.85)) drop-shadow(0 0 28px rgba(56, 189, 248, 0.48));
+  }
+  50% {
+    filter: drop-shadow(0 0 20px rgba(153, 246, 255, 1)) drop-shadow(0 0 38px rgba(56, 189, 248, 0.68));
+  }
 }
 
 .function-morph-layer.focused-row .func-item.focused .func-icon-wrap {
   color: #ffffff;
-  filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.95));
+  animation: ps4IconHalo 2.6s ease-in-out infinite;
 }
 
 .function-morph-layer.focused-row .func-item.focused .func-label {
@@ -511,9 +578,18 @@ kbd {
   z-index: 6;
 }
 
+@keyframes ps4FocusPulse {
+  0%, 100% {
+    box-shadow: 0 0 16px rgba(110, 231, 255, 0.72), 0 0 4px rgba(186, 245, 255, 0.95), 0 18px 38px rgba(0, 8, 34, 0.62);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(110, 231, 255, 0.92), 0 0 6px rgba(220, 252, 255, 1), 0 18px 42px rgba(0, 8, 34, 0.68);
+  }
+}
+
 .content-tile.focused {
-  border: 2.5px solid #ffffff;
-  box-shadow: 0 0 16px rgba(155, 215, 255, 0.55), 0 16px 36px rgba(0, 10, 42, 0.52);
+  border: 2.5px solid #b5f3ff;
+  animation: ps4FocusPulse 2.4s ease-in-out infinite;
 }
 
 .tile-art {
@@ -564,15 +640,16 @@ kbd {
   display: none; /* Clean full-bleed cover art on selected tile, title shown to the right of Start bar */
 }
 
-/* Royal-blue Start bar flush underneath the square cover art, inside the white focus frame */
+/* Royal-blue Start bar flush underneath the square cover art, inside the cyan-white focus frame */
 .tile-start-bar {
   display: none;
   width: 100%;
   height: 44px;
-  background: linear-gradient(180deg, #1b70e0 0%, #145cc2 100%);
+  background: linear-gradient(180deg, #166ce0 0%, #0d4db8 100%);
   color: #ffffff;
   font-size: 16px;
   font-weight: 300;
+  letter-spacing: 0.02em;
   align-items: center;
   justify-content: center;
   position: relative;
@@ -603,115 +680,204 @@ kbd {
 }
 
 /* =========================================================================
-   AUTHENTIC PS4 LOWER TROPHIES / OVERVIEW SECTION RIGHT ON HOME SCREEN
+   AUTHENTIC PS4 1.50 LOWER LIVEAREA INFO CARDS + OVERVIEW FOOTER
    ========================================================================= */
 .ps4-home-lower {
-  margin-top: 30px;
+  margin-top: 26px;
   margin-left: clamp(160px, 21vw, 285px);
-  margin-right: clamp(48px, 14vw, 200px);
-  max-width: 740px;
+  margin-right: clamp(44px, 8vw, 120px);
+  max-width: 920px;
 }
 
-.lower-section-title {
-  font-size: 16px;
-  font-weight: 300;
-  color: rgba(255, 255, 255, 0.85);
+.livearea-cards-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
   margin-bottom: 10px;
 }
 
-.lower-divider {
-  height: 1px;
-  background: rgba(255, 255, 255, 0.2);
-  margin-bottom: 18px;
-}
-
-.lower-divider-second {
-  margin-top: 20px;
-  margin-bottom: 14px;
-}
-
-.lower-trophy-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 54px;
-  align-items: start;
-}
-
-.lower-progress-head {
+.livearea-card {
   display: flex;
+  flex-direction: column;
   justify-content: space-between;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.78);
+  min-height: 122px;
+  padding: 14px 15px;
+  text-align: left;
+  background: linear-gradient(180deg, rgba(6, 16, 40, 0.72) 0%, rgba(4, 12, 32, 0.84) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid rgba(153, 246, 255, 0.24);
+  color: #ffffff;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+}
+
+.livearea-card:hover {
+  transform: translate3d(0, -2px, 0);
+  border-color: #99f6ff;
+  background: linear-gradient(180deg, rgba(10, 32, 82, 0.84) 0%, rgba(5, 18, 52, 0.92) 100%);
+  box-shadow: 0 0 16px rgba(110, 231, 255, 0.45);
+}
+
+.livearea-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 8px;
+}
+
+.livearea-card-title {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #ffffff;
+  letter-spacing: 0.01em;
+}
+
+.livearea-card-tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  padding: 2px 6px;
+  border: 1px solid rgba(124, 232, 255, 0.4);
+  color: #99f6ff;
+}
+
+.livearea-card-pct {
+  font-size: 13px;
+  font-weight: 500;
+  color: #99f6ff;
+}
+
+.livearea-card-sub {
+  font-size: 12px;
+  font-weight: 300;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.livearea-recent-trophy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.livearea-recent-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.livearea-recent-meta strong {
+  font-size: 13px;
+  font-weight: 400;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.livearea-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+  background: rgba(4, 12, 32, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.livearea-footer-label {
+  font-weight: 400;
+  color: #ffffff;
+  letter-spacing: 0.02em;
 }
 
 .lower-progress-track {
   width: 100%;
-  height: 5px;
-  background: rgba(255, 255, 255, 0.2);
-  margin-bottom: 18px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.18);
+  margin-bottom: 12px;
 }
 
 .lower-progress-fill {
   height: 100%;
-  background: #ffffff;
+  background: linear-gradient(90deg, #6ee7ff, #ffffff);
 }
 
 .lower-grade-counts {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 15px;
-  font-weight: 300;
-  color: rgba(255, 255, 255, 0.9);
+  font-size: 12.5px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .grade-item {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 4px;
 }
 
 .grade-icon {
-  font-size: 18px;
-}
-
-.lower-recent-label {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.75);
-  margin-bottom: 10px;
-}
-
-.lower-recent-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 15.5px;
-  font-weight: 300;
-  color: #ffffff;
+  font-size: 13px;
 }
 
 .trophy-hex-badge {
-  width: 44px;
-  height: 44px;
-  border-radius: 6px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 5px;
   background: linear-gradient(145deg, #c26a19, #7c3808);
-  border: 2px solid #f59e0b;
+  border: 1.5px solid #f59e0b;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 16px;
   color: #1c1917;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
-.trophy-hex-badge.bronze {
-  background: linear-gradient(145deg, #9a4a12, #5c2706);
-  border-color: #d97706;
+/* =========================================================================
+   AUTHENTIC PS4 BOTTOM BUTTON-HINT BAR (X Enter / O Back / OPTIONS)
+   ========================================================================= */
+.ps4-bottom-hints {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46px;
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 48px;
+  background: linear-gradient(180deg, rgba(2, 8, 22, 0.78) 0%, rgba(1, 5, 16, 0.92) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 13.5px;
+  font-weight: 300;
+  color: rgba(235, 244, 255, 0.9);
+  pointer-events: none;
+  transition: background 0.22s ease;
 }
 
-.trophy-cup-inline {
-  font-size: 16px;
+.ps4-hints-left,
+.ps4-hints-right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.hint-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* PlayStation Button Symbols */
@@ -790,13 +956,25 @@ kbd {
 /* =========================================================================
    FULL-BLEED OPAQUE PS4 SYSTEM OVERLAY (Settings, GoldHEN, Library, Store)
    ========================================================================= */
+@keyframes overlayFadeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .system-overlay {
   position: fixed;
   inset: 0;
   z-index: 30;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(155deg, #063aa6 0%, #032982 55%, #021c5e 100%);
+  background: linear-gradient(155deg, #04153d 0%, #082b78 55%, #051b52 100%);
+  animation: overlayFadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .overlay-header {
@@ -878,10 +1056,11 @@ kbd {
 }
 
 .sidebar-item.active {
-  border-color: #ffffff;
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  font-weight: 400;
+  border-color: #99f6ff;
+  background: #cbd5e1;
+  color: #0f172a;
+  font-weight: 500;
+  box-shadow: 0 0 14px rgba(110, 231, 255, 0.45);
 }
 
 .panel-section {
@@ -1049,7 +1228,8 @@ kbd {
 
 .theme-card.selected,
 .library-card:hover {
-  border: 2px solid #ffffff;
+  border: 2px solid #99f6ff;
+  box-shadow: 0 0 14px rgba(110, 231, 255, 0.5);
 }
 
 .theme-preview { height: 112px; position: relative; }
@@ -1180,6 +1360,7 @@ kbd {
   .topbar-group-center { gap: 20px; }
   .ps4-title-row { left: 20px; top: 300px; }
   .ps4-home-lower { margin-left: 20px; margin-right: 20px; }
-  .lower-trophy-grid { grid-template-columns: 1fr; gap: 20px; }
+  .livearea-cards-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ps4-bottom-hints { padding: 0 20px; }
   .split-layout { grid-template-columns: 1fr; }
 }

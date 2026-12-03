@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#043399" />
+    <meta name="theme-color" content="#051336" />
     <meta
       name="description"
       content="OpenOrbis-OS Web — Authentic PlayStation 4 Orbis OS browser shell with WebGL2 Flow Wave, GoldHEN, shadPS4 Web Runtime, and 240Hz frame pacing."
@@ -85,6 +85,13 @@
 
       <!-- Single Unified Morphing PS4 Function Icon Layer (Moves smoothly from top bar down to ~69% height) -->
       <nav class="function-morph-layer" id="function-area" aria-label="Function Area">
+        <!-- Contextual PS4 Function Description Banner (Shown in upper dark half when Function Area is active) -->
+        <div class="func-context-banner" id="func-context-banner" aria-live="polite">
+          <span class="func-context-icon" id="func-context-icon" aria-hidden="true"></span>
+          <p class="func-context-text" id="func-context-text">
+            Get more for your PS4. Discover and download games, add-ons and demos from PlayStation®Store.
+          </p>
+        </div>
         <div class="function-rail" id="function-rail" role="menubar"></div>
       </nav>
       <div class="ps4-top-hairline" id="ps4-top-hairline" aria-hidden="true"></div>
@@ -101,41 +108,68 @@
           <span class="hidden" id="active-tile-desc"></span>
         </div>
 
-        <!-- Authentic PS4 Lower Trophies / Overview Section right on the Home Screen -->
+        <!-- Authentic PS4 1.50 Lower LiveArea Info Cards + Overview Footer right on Home Screen -->
         <div class="ps4-home-lower" id="ps4-home-lower">
-          <div class="lower-section-title">Trophies</div>
-          <div class="lower-divider"></div>
-          <div class="lower-trophy-grid">
-            <div class="lower-progress-col">
-              <div class="lower-progress-head">
-                <span>Progress</span>
-                <span id="home-trophy-pct">57%</span>
+          <div class="livearea-cards-row" id="home-livearea-cards">
+            <button class="livearea-card" id="la-card-primary" type="button">
+              <div class="livearea-card-head">
+                <span class="livearea-card-title" id="la-card-primary-title">Overview</span>
+                <span class="livearea-card-tag" id="la-card-primary-tag">LIVEAREA</span>
+              </div>
+              <p class="livearea-card-sub" id="la-card-primary-desc">Press × to start or ↓ to inspect full details.</p>
+            </button>
+
+            <button class="livearea-card" id="la-card-trophies" type="button">
+              <div class="livearea-card-head">
+                <span class="livearea-card-title">Trophies</span>
+                <span class="livearea-card-pct" id="home-trophy-pct">57%</span>
               </div>
               <div class="lower-progress-track">
                 <div class="lower-progress-fill" id="home-trophy-bar" style="width: 57%"></div>
               </div>
               <div class="lower-grade-counts" id="home-trophy-grades"></div>
-            </div>
-            <div class="lower-recent-col">
-              <div class="lower-recent-label">Most Recent Trophy</div>
-              <div class="lower-recent-item" id="home-recent-trophy">
-                <div class="trophy-hex-badge">★</div>
-                <span class="trophy-cup-inline gold">🏆</span>
-                <span id="home-recent-trophy-name">Welcome to OpenOrbis</span>
+            </button>
+
+            <button class="livearea-card" id="la-card-recent" type="button">
+              <div class="livearea-card-head">
+                <span class="livearea-card-title">Recent Activity</span>
               </div>
-            </div>
+              <div class="livearea-recent-trophy">
+                <span class="trophy-hex-badge">★</span>
+                <div class="livearea-recent-meta">
+                  <span class="livearea-card-sub">Most Recent Trophy</span>
+                  <strong id="home-recent-trophy-name">Welcome to OpenOrbis</strong>
+                </div>
+              </div>
+            </button>
+
+            <button class="livearea-card" id="la-card-manual" type="button">
+              <div class="livearea-card-head">
+                <span class="livearea-card-title">Game Manual</span>
+              </div>
+              <p class="livearea-card-sub" id="la-card-manual-desc">
+                Supports DualShock 4, DualSense, Keyboard &amp; Mouse at 240Hz. Press OPTIONS for more.
+              </p>
+            </button>
           </div>
-          <div class="lower-divider lower-divider-second"></div>
-          <div class="lower-top-earned">
-            <div class="lower-recent-label">Top Trophy Earned</div>
-            <div class="lower-recent-item">
-              <div class="trophy-hex-badge bronze">★</div>
-              <span class="trophy-cup-inline bronze">🏆</span>
-              <span id="home-top-trophy-name">240Hz Velocity</span>
-            </div>
+
+          <div class="livearea-footer-bar" id="home-overview-footer">
+            <span class="livearea-footer-meta" id="home-overview-meta">Full Game &nbsp;|&nbsp; OpenOrbis Runtime &nbsp;|&nbsp; 184 MB</span>
+            <span class="livearea-footer-label">Overview</span>
           </div>
         </div>
       </section>
+
+      <!-- Authentic PS4 Bottom Button-Hint Bar (Matches X Enter / O Back strip from reference video) -->
+      <footer class="ps4-bottom-hints" id="ps4-bottom-hints" aria-label="Controller prompts">
+        <div class="ps4-hints-left" id="ps4-hints-left">
+          <span class="hint-item"><span class="ps-sym ps-cross">×</span> Enter</span>
+          <span class="hint-item"><span class="ps-sym ps-circle">○</span> Back</span>
+        </div>
+        <div class="ps4-hints-right" id="ps4-hints-right">
+          <span class="hint-item"><kbd>OPTIONS</kbd> Options</span>
+        </div>
+      </footer>
 
       <!-- Expanded LiveArea / Overview Drawer (Press Down) -->
       <section class="livearea-drawer hidden" id="livearea-drawer" aria-label="Item Overview">
