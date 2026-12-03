@@ -68,12 +68,12 @@ const ICONS = {
     <line x1="16" y1="5" x2="16" y2="15"/>
   </svg>`,
 
-  // What's New: authentic PS4 2x2 PlayStation shapes emblem
+  // What's New: authentic PS4 2x2 PlayStation shapes emblem (Square Triangle / Cross Circle)
   sparkles: `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-    <polygon points="15,10 21,21 9,21"/>
-    <circle cx="33" cy="15.5" r="5.5"/>
+    <rect x="9.5" y="9.5" width="11" height="11" rx="0.8"/>
+    <polygon points="33,9.5 39,20.5 27,20.5"/>
     <path d="M10.5 28.5l9 9M19.5 28.5l-9 9"/>
-    <rect x="27.5" y="28" width="11" height="11" rx="1"/>
+    <circle cx="33" cy="33" r="5.5"/>
   </svg>`,
 
   // TV & Video: authentic PS4 crisp white widescreen monitor icon

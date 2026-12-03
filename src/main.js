@@ -157,10 +157,20 @@ class OpenOrbisApp {
     });
     document.getElementById('la-card-primary')?.addEventListener('click', () => this.toggleLiveArea(true));
     document.getElementById('la-card-trophies')?.addEventListener('click', () => this.overlays.openApp('trophies'));
-    document.getElementById('la-card-recent')?.addEventListener('click', () => this.overlays.openApp('trophies'));
+    document.getElementById('la-card-recent')?.addEventListener('click', () => this.overlays.openApp('whats-new'));
     document.getElementById('la-card-manual')?.addEventListener('click', () => {
       const tile = this.store.state.tiles[this.contentIndex];
       if (tile) this.overlays.openOptionsMenu(tile);
+    });
+    document.getElementById('submenu-overview')?.addEventListener('click', () => this.toggleLiveArea(true));
+    document.getElementById('submenu-activities')?.addEventListener('click', () => this.overlays.openApp('whats-new'));
+    document.getElementById('submenu-related')?.addEventListener('click', () => this.overlays.openApp('ps-store'));
+
+    // Clicking the dimmed Content Area while in Function Area smoothly returns to Content Row
+    this.elContentArea?.addEventListener('click', () => {
+      if (this.phase === 'home' && this.focusRow === 'function' && !this.overlays.isAnyOpen()) {
+        this._setFocusRow('content');
+      }
     });
 
     // Game runtime HUD buttons
@@ -335,6 +345,16 @@ class OpenOrbisApp {
             <span id="status-trophy-num">${unlockedCount}</span>
           </span>
         `;
+      } else if (item.id === 'notifications') {
+        innerHtml = `
+          <span class="func-icon-wrap">
+            ${getIconSvg(item.icon)}
+            ${item.badge ? `<span class="func-badge">${item.badge}</span>` : ''}
+          </span>
+          <span class="func-home-extra func-notif-ticker" data-home-extra>
+            OpenOrbis-OS v1.0.2 Ready to play.
+          </span>
+        `;
       } else {
         innerHtml = `
           <span class="func-icon-wrap">
@@ -392,13 +412,13 @@ class OpenOrbisApp {
       hairline.style.opacity = Math.max(0, 1 - m * 3.2).toFixed(3);
     }
 
-    // Exact Home anchor X positions matching ScreenRecording / IMG_9811.png
+    // Exact Home anchor X positions matching final_step_503.png
     const homeAnchorsX = [
-      vw * 0.08, // 0: PS Store
-      vw * 0.145, // 1: Notifications
-      vw * 0.40, // 2: Friends (Messages & Party tuck here)
-      vw * 0.51, // 3: Profile (+ username)
-      vw * 0.72, // 4: Trophies (Settings, GoldHEN, Power tuck here)
+      vw * 0.065, // 0: PS Store
+      vw * 0.23,  // 1: Notifications + live ticker
+      vw * 0.49,  // 2: Friends (Messages & Party tuck here)
+      vw * 0.60,  // 3: Profile (+ username)
+      vw * 0.80,  // 4: Trophies (Settings, GoldHEN, Power tuck here)
     ];
     const homeY = 48;
 
@@ -473,7 +493,11 @@ class OpenOrbisApp {
           <div class="tile-icon">${getIconSvg(tile.icon)}</div>
           <span class="tile-art-title">${tile.title}</span>
         </div>
-        <div class="tile-start-bar">Start</div>
+        <div class="tile-start-bar">
+          <span class="tile-start-ring" aria-hidden="true"></span>
+          <span class="tile-start-text">Start</span>
+          <span class="tile-start-disc" aria-hidden="true"></span>
+        </div>
       </button>
     `
       )
@@ -481,19 +505,26 @@ class OpenOrbisApp {
 
     this.elContentRail.querySelectorAll('.content-tile').forEach((btn) => {
       btn.addEventListener('mouseenter', () => {
+        // Never steal focus back to 'content' while in or morphing to Function Area (fixes Up-arrow glitch)
         if (this.phase !== 'home' || this.overlays.isAnyOpen()) return;
-        const idx = Number(btn.dataset.idx);
-        if (idx !== this.contentIndex || this.focusRow !== 'content') {
-          this.contentIndex = idx;
-          this._setFocusRow('content', true);
-          this._updateRailTarget();
-        }
-      });
-      btn.addEventListener('click', () => {
+        if (this.focusRow !== 'content' || this.funcMorph > 0.02) return;
         const idx = Number(btn.dataset.idx);
         if (idx !== this.contentIndex) {
           this.contentIndex = idx;
-          this._setFocusRow('content', true);
+          this._updateRailTarget();
+        }
+      });
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.dataset.idx);
+        if (this.focusRow !== 'content') {
+          this.contentIndex = idx;
+          this._setFocusRow('content');
+          this._updateRailTarget();
+          return;
+        }
+        if (idx !== this.contentIndex) {
+          this.contentIndex = idx;
           this._updateRailTarget();
           this.audio.play('cursor');
         } else {
@@ -541,11 +572,11 @@ class OpenOrbisApp {
       const isFocused = this.focusRow === 'content' && idx === this.contentIndex;
       el.classList.toggle('focused', isFocused);
       el.classList.toggle('active-tile', idx === this.contentIndex);
-      const startBar = el.querySelector('.tile-start-bar');
-      if (startBar) {
+      const startText = el.querySelector('.tile-start-text');
+      if (startText) {
         const tile = this.store.state.tiles[idx];
         const isSuspendedThis = this.games.hasActiveGame() && this.games.activeGame.id === tile?.gameId;
-        startBar.textContent = isSuspendedThis ? 'Resume' : 'Start';
+        startText.textContent = isSuspendedThis ? 'Resume' : 'Start';
       }
     });
 
@@ -588,18 +619,13 @@ class OpenOrbisApp {
           <span class="hint-item"><span class="ps-sym ps-cross">×</span> Enter</span>
           <span class="hint-item"><span class="ps-sym ps-circle">○</span> Back</span>
         `;
-        hintsRight.innerHTML = `
-          <span class="hint-item"><kbd>←</kbd> <kbd>→</kbd> Select Function</span>
-        `;
+        hintsRight.innerHTML = '';
       } else {
         hintsLeft.innerHTML = `
-          <span class="hint-item"><span class="ps-sym ps-cross">×</span> Start</span>
-          <span class="hint-item"><kbd>↑</kbd> Function Area</span>
-          <span class="hint-item"><kbd>↓</kbd> Overview</span>
-        `;
-        hintsRight.innerHTML = `
+          <span class="hint-item"><span class="ps-sym ps-cross">×</span> Enter</span>
           <span class="hint-item"><kbd>OPTIONS</kbd> Options</span>
         `;
+        hintsRight.innerHTML = '';
       }
     }
 

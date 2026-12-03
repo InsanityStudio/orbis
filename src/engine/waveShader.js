@@ -85,57 +85,73 @@ void main() {
   vec2 uv = vUv;
   float aspect = uRes.x / max(uRes.y, 1.0);
 
-  // Deep midnight-navy to vibrant royal cobalt PS4 Flow backdrop (matched to PS4 Dynamic Menu video)
-  vec3 col = mix(uColorBot, uColorMid, smoothstep(0.0, 0.52, uv.y));
-  col = mix(col, uColorTop, smoothstep(0.45, 1.0, uv.y * 0.85 + uv.x * 0.15));
+  // Authentic PS4 Flow gradient from reference video (final_step_503.png):
+  // Bright cerulean/sky-blue top -> classic royal PS4 blue mid -> deep cobalt bottom
+  vec3 col = mix(uColorBot, uColorMid, smoothstep(0.0, 0.56, uv.y));
+  col = mix(col, uColorTop, smoothstep(0.42, 1.0, uv.y * 0.88 + (1.0 - uv.x) * 0.12));
 
-  // Luminous royal-cobalt studio glow sweeping across the lower-center & left diagonal
-  vec2 lp = (uv - vec2(0.38, 0.42)) * vec2(aspect * 0.85, 1.15);
-  col += uRibbonA * exp(-dot(lp, lp) * 1.35) * 0.28;
+  // Soft upper-left & mid-field studio cerulean bloom
+  vec2 lpTop = (uv - vec2(0.32, 0.86)) * vec2(aspect * 0.65, 1.25);
+  col += uRibbonB * exp(-dot(lpTop, lpTop) * 1.4) * 0.22;
+  vec2 lpMid = (uv - vec2(0.42, 0.44)) * vec2(aspect * 0.85, 1.15);
+  col += uRibbonA * exp(-dot(lpMid, lpMid) * 1.35) * 0.24;
 
   float t = uTime;
 
   if (uMode < 1.5) {
+    // 1. Primary massive diagonal 3D folded silk veil (top-center -> bottom-left)
     vec4 v1 = ps4SilkVeil(uv, t, uFuncShift);
-    col = mix(col, col + uRibbonA * 0.34, v1.x);
-    col -= vec3(0.03, 0.05, 0.12) * v1.z;
-    col += mix(uRibbonB, vec3(0.72, 0.88, 1.0), 0.5) * v1.y * 0.48;
+    col = mix(col, col + uRibbonA * 0.36, v1.x);
+    col -= vec3(0.03, 0.05, 0.14) * v1.z;
+    col += mix(uRibbonB, vec3(0.82, 0.92, 1.0), 0.55) * v1.y * 0.52;
 
-    // Secondary soft sweeping lower ribbon wave for authentic PS4 Flow depth
-    float wave2 = 0.24 + uv.x * 0.18 + sin(uv.x * 3.4 - t * 0.24) * 0.055;
-    float w2Rim = exp(-abs(uv.y - wave2) * 18.0) * 0.32;
-    col += uRibbonB * w2Rim;
+    // 2. Upper sweeping horizontal silk crest curving beneath the Function Bar (matches final_step_503.png)
+    float crestY = 0.82
+      + sin(uv.x * 2.6 + t * 0.22) * 0.045
+      + (uv.x - 0.35) * 0.16
+      - uFuncShift * 0.05;
+    float dCrest = uv.y - crestY;
+    float crestBody = smoothstep(0.24, -0.02, dCrest) * smoothstep(-0.32, 0.04, dCrest) * 0.28;
+    float crestRim = exp(-abs(dCrest) * 24.0) * 0.52;
+    col += mix(uRibbonA, uRibbonB, 0.6) * crestBody;
+    col += vec3(0.76, 0.89, 1.0) * crestRim;
+
+    // 3. Lower-third shadow & highlight ribbon wave for 3D layered depth
+    float wave3 = 0.22 + uv.x * 0.16 + sin(uv.x * 3.1 - t * 0.21) * 0.05;
+    float w3Rim = exp(-abs(uv.y - wave3) * 19.0) * 0.34;
+    float w3Shade = exp(-pow((uv.y - wave3 + 0.04) * 12.0, 2.0)) * 0.14;
+    col -= vec3(0.03, 0.06, 0.16) * w3Shade;
+    col += uRibbonB * w3Rim;
 
     if (uMode > 0.5) {
-      // Dual mode: second subtle mirrored veil
       vec4 v2 = ps4SilkVeil(vec2(1.0 - uv.x, uv.y), t * 0.85 + 2.4, uFuncShift);
       col += uRibbonB * (v2.x * 0.18 + v2.y * 0.3);
     }
   } else {
-    // Particle mode: soft veil + elevated dust motes
     vec4 v1 = ps4SilkVeil(uv, t * 0.7, uFuncShift);
     col += uRibbonA * v1.x * 0.18 + uRibbonB * v1.y * 0.24;
   }
 
-  // Authentic PS4 Function Area upper-half midnight vignette (matches dark top half in PS4 video)
-  float funcShade = smoothstep(0.32, 0.78, uv.y) * uFuncShift;
-  col = mix(col, col * vec3(0.18, 0.24, 0.38), funcShade * 0.82);
+  // Authentic PS4 Function Area lighting shift (final_step_38.png):
+  // Top ~45% sweeps into deep midnight-navy while the lower half glows royal blue
+  float funcShade = smoothstep(0.28, 0.76, uv.y) * uFuncShift;
+  col = mix(col, col * vec3(0.11, 0.18, 0.34), funcShade * 0.88);
 
-  // Subtle slow-drifting PS4 bokeh motes
-  float density = uMode > 1.5 ? 2.0 : 0.9;
-  vec2 gridUv = vec2(uv.x * aspect, uv.y - uFuncShift * 0.08) * (9.0 * density);
-  gridUv.x -= t * 0.14;
-  gridUv.y += sin(gridUv.x * 0.3 + t * 0.15) * 0.35;
+  // Subtle slow-drifting PS4 bokeh motes & pale-blue light specks along wave ridges
+  float density = uMode > 1.5 ? 2.0 : 1.05;
+  vec2 gridUv = vec2(uv.x * aspect, uv.y - uFuncShift * 0.08) * (9.5 * density);
+  gridUv.x -= t * 0.12;
+  gridUv.y += sin(gridUv.x * 0.3 + t * 0.14) * 0.32;
 
   vec2 gv = fract(gridUv) - 0.5;
   vec2 id = floor(gridUv);
   float rnd = hash21(id);
-  if (rnd > (uMode > 1.5 ? 0.56 : 0.80)) {
+  if (rnd > (uMode > 1.5 ? 0.54 : 0.76)) {
     vec2 offset = vec2(hash21(id + 13.7) - 0.5, hash21(id + 29.1) - 0.5) * 0.55;
     float d = length(gv - offset);
-    float twinkle = 0.5 + 0.5 * sin(t * (1.2 + rnd * 2.2) + rnd * 19.0);
-    float mote = smoothstep(mix(0.03, 0.08, fract(rnd * 17.3)), 0.0, d) * twinkle;
-    col += vec3(0.75, 0.90, 1.0) * mote * (uMode > 1.5 ? 0.72 : 0.26);
+    float twinkle = 0.45 + 0.55 * sin(t * (1.1 + rnd * 2.0) + rnd * 19.0);
+    float mote = smoothstep(mix(0.035, 0.095, fract(rnd * 17.3)), 0.0, d) * twinkle;
+    col += vec3(0.80, 0.93, 1.0) * mote * (uMode > 1.5 ? 0.75 : 0.32);
   }
 
   // Subtle dither to keep 8-bit gradients silky smooth on 240Hz monitors
@@ -151,14 +167,14 @@ export const BUILTIN_THEMES = [
     category: 'System',
     mode: 0,
     tags: ['Dynamic', 'PS4 Orbis Flow', '240Hz'],
-    focusColor: '#7ce8ff',
-    // Deep midnight-navy to vibrant royal cobalt PS4 Flow palette from reference video
-    top: [0.02, 0.09, 0.26],
-    mid: [0.05, 0.24, 0.64],
-    bot: [0.03, 0.15, 0.48],
-    ribbonA: [0.09, 0.42, 0.88],
-    ribbonB: [0.36, 0.72, 1.0],
-    previewGradient: 'linear-gradient(155deg, #051336 0%, #0b3b96 52%, #1666dc 100%)',
+    focusColor: '#4ac8ff',
+    // Exact PS4 Flow palette from reference video (bright cerulean top -> royal mid -> deep cobalt bottom)
+    top: [0.22, 0.46, 0.85],
+    mid: [0.09, 0.29, 0.72],
+    bot: [0.05, 0.17, 0.52],
+    ribbonA: [0.16, 0.48, 0.92],
+    ribbonB: [0.46, 0.76, 1.0],
+    previewGradient: 'linear-gradient(180deg, #3875d9 0%, #174ab8 55%, #0c2b85 100%)',
   },
   {
     id: 'flow-gold',
@@ -412,20 +428,33 @@ export class WaveBackgroundEngine {
     const sway = Math.sin(t * 0.26) * w * 0.025;
     const swayY = Math.cos(t * 0.21) * h * 0.02 + this.funcShift * h * 0.05;
 
-    // Deep midnight-navy to vibrant royal cobalt PS4 Flow backdrop (matched to reference video)
-    const bg = ctx.createLinearGradient(0, 0, w * 0.45, h);
-    bg.addColorStop(0, '#041233');
-    bg.addColorStop(0.46, '#0a3696');
-    bg.addColorStop(1, '#0d44ba');
+    // Authentic PS4 Flow backdrop (bright cerulean top -> royal blue mid -> deep cobalt bottom)
+    const bg = ctx.createLinearGradient(0, 0, w * 0.35, h);
+    bg.addColorStop(0, '#3b78db');
+    bg.addColorStop(0.45, '#174ab8');
+    bg.addColorStop(1, '#0b2980');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
     ctx.save();
-    // 1. Huge translucent silk sheet arching from upper-left across top-center down to bottom-left
+    // 1. Upper sweeping horizontal silk crest curving beneath the Function Bar (matches final_step_503.png)
+    const crestGrad = ctx.createLinearGradient(0, 0, w * 0.72, h * 0.32);
+    crestGrad.addColorStop(0, 'rgba(170, 212, 255, 0.38)');
+    crestGrad.addColorStop(0.55, 'rgba(110, 174, 255, 0.24)');
+    crestGrad.addColorStop(1, 'rgba(30, 88, 210, 0.02)');
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.14 + swayY);
+    ctx.bezierCurveTo(w * 0.26 + sway, h * 0.19 + swayY, w * 0.46 + sway, h * 0.04, w * 0.62 + sway, 0);
+    ctx.lineTo(0, 0);
+    ctx.closePath();
+    ctx.fillStyle = crestGrad;
+    ctx.fill();
+
+    // 2. Huge translucent silk sheet arching from upper-left across top-center down to bottom-left
     const sheetGrad = ctx.createLinearGradient(w * 0.05, h * 0.08, w * 0.65, h * 0.88);
-    sheetGrad.addColorStop(0, 'rgba(56, 146, 255, 0.24)');
-    sheetGrad.addColorStop(0.55, 'rgba(20, 92, 224, 0.22)');
-    sheetGrad.addColorStop(1, 'rgba(6, 28, 92, 0.04)');
+    sheetGrad.addColorStop(0, 'rgba(130, 186, 255, 0.28)');
+    sheetGrad.addColorStop(0.55, 'rgba(46, 118, 240, 0.22)');
+    sheetGrad.addColorStop(1, 'rgba(10, 38, 120, 0.04)');
 
     ctx.beginPath();
     ctx.moveTo(0, h * 0.16 + swayY);

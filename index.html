@@ -108,54 +108,63 @@
           <span class="hidden" id="active-tile-desc"></span>
         </div>
 
-        <!-- Authentic PS4 1.50 Lower LiveArea Info Cards + Overview Footer right on Home Screen -->
+        <!-- Authentic PS4 1.50 Lower Sub-Menu Stack (left) + 4-Column Dark LiveArea Cards (right) -->
         <div class="ps4-home-lower" id="ps4-home-lower">
+          <!-- Vertical Sub-Menu Stack flush underneath the focused tile's Start bar (matches final_step_503.png) -->
+          <div class="ps4-tile-submenu" id="ps4-tile-submenu">
+            <button class="tile-submenu-item" id="submenu-overview" type="button">Overview</button>
+            <button class="tile-submenu-item" id="submenu-activities" type="button">
+              <span>Recent Activities</span>
+              <span class="submenu-new-badge">NEW</span>
+            </button>
+            <button class="tile-submenu-item" id="submenu-related" type="button">Related Items</button>
+          </div>
+
+          <!-- 4-Column Tall Dark LiveArea Cards flush to the right of the sub-menu stack -->
           <div class="livearea-cards-row" id="home-livearea-cards">
             <button class="livearea-card" id="la-card-primary" type="button">
-              <div class="livearea-card-head">
-                <span class="livearea-card-title" id="la-card-primary-title">Overview</span>
-                <span class="livearea-card-tag" id="la-card-primary-tag">LIVEAREA</span>
+              <div class="livearea-card-top">
+                <span class="livearea-card-tag" id="la-card-primary-tag">SHADPS4 WEB</span>
               </div>
-              <p class="livearea-card-sub" id="la-card-primary-desc">Press × to start or ↓ to inspect full details.</p>
+              <div class="livearea-card-bottom">
+                <span class="livearea-card-title" id="la-card-primary-title">Overview</span>
+                <p class="livearea-card-sub" id="la-card-primary-desc">Press × to start or ↓ to inspect full details.</p>
+              </div>
             </button>
 
             <button class="livearea-card" id="la-card-trophies" type="button">
-              <div class="livearea-card-head">
-                <span class="livearea-card-title">Trophies</span>
+              <div class="livearea-card-top">
                 <span class="livearea-card-pct" id="home-trophy-pct">57%</span>
+                <div class="lower-progress-track">
+                  <div class="lower-progress-fill" id="home-trophy-bar" style="width: 57%"></div>
+                </div>
+                <div class="lower-grade-counts" id="home-trophy-grades"></div>
               </div>
-              <div class="lower-progress-track">
-                <div class="lower-progress-fill" id="home-trophy-bar" style="width: 57%"></div>
+              <div class="livearea-card-bottom">
+                <span class="livearea-card-title">Trophies</span>
+                <p class="livearea-card-sub" id="home-recent-trophy-name">Welcome to OpenOrbis</p>
               </div>
-              <div class="lower-grade-counts" id="home-trophy-grades"></div>
             </button>
 
             <button class="livearea-card" id="la-card-recent" type="button">
-              <div class="livearea-card-head">
-                <span class="livearea-card-title">Recent Activity</span>
+              <div class="livearea-card-top">
+                <span class="livearea-card-meta" id="home-overview-meta">Full Game &bull; 184 MB</span>
               </div>
-              <div class="livearea-recent-trophy">
-                <span class="trophy-hex-badge">★</span>
-                <div class="livearea-recent-meta">
-                  <span class="livearea-card-sub">Most Recent Trophy</span>
-                  <strong id="home-recent-trophy-name">Welcome to OpenOrbis</strong>
-                </div>
+              <div class="livearea-card-bottom">
+                <span class="livearea-card-title">Community</span>
+                <p class="livearea-card-sub">Press × to join 240Hz OpenOrbis sessions.</p>
               </div>
             </button>
 
             <button class="livearea-card" id="la-card-manual" type="button">
-              <div class="livearea-card-head">
-                <span class="livearea-card-title">Game Manual</span>
+              <div class="livearea-card-top">
+                <span class="livearea-card-meta">DS4 / DualSense / KB</span>
               </div>
-              <p class="livearea-card-sub" id="la-card-manual-desc">
-                Supports DualShock 4, DualSense, Keyboard &amp; Mouse at 240Hz. Press OPTIONS for more.
-              </p>
+              <div class="livearea-card-bottom">
+                <span class="livearea-card-title">Game Manual</span>
+                <p class="livearea-card-sub" id="la-card-manual-desc">Controls, 240Hz telemetry &amp; OPTIONS menu.</p>
+              </div>
             </button>
-          </div>
-
-          <div class="livearea-footer-bar" id="home-overview-footer">
-            <span class="livearea-footer-meta" id="home-overview-meta">Full Game &nbsp;|&nbsp; OpenOrbis Runtime &nbsp;|&nbsp; 184 MB</span>
-            <span class="livearea-footer-label">Overview</span>
           </div>
         </div>
       </section>

@@ -73,13 +73,13 @@ export class OrbisInputManager {
       case 'w':
       case 'W':
         e.preventDefault();
-        this.onAction('up');
+        if (!e.repeat) this.onAction('up');
         break;
       case 'ArrowDown':
       case 's':
       case 'S':
         e.preventDefault();
-        this.onAction('down');
+        if (!e.repeat) this.onAction('down');
         break;
       case 'Enter':
       case ' ':
